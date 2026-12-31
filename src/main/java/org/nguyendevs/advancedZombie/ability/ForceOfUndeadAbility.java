@@ -1,5 +1,6 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -8,6 +9,10 @@ import org.bukkit.entity.Zombie;
 import org.nguyendevs.advancedZombie.combat.CombatMath;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.ForceOfUndeadConfig;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
+import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+
+import java.util.List;
 
 public final class ForceOfUndeadAbility implements Ability, Ability.Spawn, Ability.Cleanup {
 
@@ -16,6 +21,21 @@ public final class ForceOfUndeadAbility implements Ability, Ability.Spawn, Abili
     @Override
     public String id() {
         return FeatureIds.FORCE_OF_THE_UNDEAD;
+    }
+
+    @Override
+    public FeatureSchema featureSchema() {
+        String p = "feature.force-of-the-undead.options.";
+        return new FeatureSchema(
+                FeatureIds.FORCE_OF_THE_UNDEAD,
+                "feature.force-of-the-undead.name",
+                "feature.force-of-the-undead.description",
+                Material.NETHERITE_SWORD,
+                true,
+                List.of(OptionSchema.decimal("damage-bonus-percent",
+                        p + "damage-bonus-percent.label", p + "damage-bonus-percent.description",
+                        Material.IRON_SWORD, 0, 10000))
+        );
     }
 
     @Override

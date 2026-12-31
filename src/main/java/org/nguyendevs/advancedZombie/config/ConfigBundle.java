@@ -71,4 +71,17 @@ public final class ConfigBundle {
     public ProfilesConfig profiles() {
         return profiles;
     }
+
+    public boolean featureEnabled(String featureId) {
+        return switch (featureId) {
+            case FeatureIds.BREAK_BLOCK -> breakBlock.enabled();
+            case FeatureIds.UNDEAD_RAGE -> undeadRage.enabled();
+            case FeatureIds.FORCE_OF_THE_UNDEAD -> forceOfUndead.enabled();
+            case FeatureIds.MOB_CRITICAL_STRIKES -> mobCriticalStrikes.enabled();
+            case FeatureIds.TANKY_MONSTERS -> tankyMonsters.enabled();
+            case FeatureIds.ARMOR_PIERCING -> armorPiercing.enabled();
+            case FeatureIds.SILVERFISH_SUMMON -> silverfishSummon.enabled();
+            default -> false;
+        };
+    }
 }

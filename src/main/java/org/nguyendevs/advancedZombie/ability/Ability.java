@@ -4,6 +4,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.path.MovementRule;
 
 import java.util.List;
@@ -14,6 +15,10 @@ public interface Ability {
 
     default boolean isBase() {
         return false;
+    }
+
+    default FeatureSchema featureSchema() {
+        return null;
     }
 
     interface Spawn {

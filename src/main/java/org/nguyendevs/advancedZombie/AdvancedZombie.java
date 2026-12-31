@@ -67,6 +67,8 @@ public final class AdvancedZombie extends JavaPlugin {
         messageService.load();
         configLocks = new ConfigLockManager();
         guiManager = new GuiManager(this);
+        Bukkit.getPluginManager().registerEvents(guiManager, this);
+        guiManager.start();
 
         GoalKey<Zombie> goalKey = GoalKey.of(Zombie.class, new NamespacedKey(this, "zombie_brain"));
         AbilityRegistry abilities = new AbilityRegistry(List.of(

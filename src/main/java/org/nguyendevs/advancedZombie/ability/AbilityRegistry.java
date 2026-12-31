@@ -5,6 +5,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.path.MovementRule;
 import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
@@ -25,6 +26,17 @@ public final class AbilityRegistry {
             ids.add(ability.id());
         }
         return List.copyOf(ids);
+    }
+
+    public List<FeatureSchema> featureSchemas() {
+        List<FeatureSchema> schemas = new ArrayList<>();
+        for (Ability ability : abilities) {
+            FeatureSchema schema = ability.featureSchema();
+            if (schema != null) {
+                schemas.add(schema);
+            }
+        }
+        return List.copyOf(schemas);
     }
 
     public List<MovementRule> movementRules(AbilityContext context) {

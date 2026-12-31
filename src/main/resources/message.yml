@@ -219,6 +219,7 @@ gui:
     range: "&7Range: &f{min} &7to &f{max}"
     description: "&7{description}"
     locked: "&cBeing edited by another admin"
+    toggle-name: "&fEnabled: {value}"
   option-type:
     boolean: "Boolean"
     integer: "Integer"
@@ -231,13 +232,16 @@ gui:
     lore-disabled: "&7Status: &cDisabled"
     lore-open: "&eClick to manage"
   profile-icon:
+    name: "&f{profile}"
     lore-chance: "&7Spawn chance: &f{value}%"
     lore-abilities: "&7Abilities: &f{value}"
     lore-tool: "&7Tool: &f{value}"
   value:
-    none: "&8(none)"
+    none: "(none)"
     list-separator: "&7, &f"
     map-entry: "&f{key}&7: &f{value}"
+    true: "true"
+    false: "false"
   editor:
     prompt: "{prefix}&eEnter a new value for &f{option}&e in chat. Type &fcancel &eto abort."
     prompt-list: "{prefix}&eEnter comma-separated values for &f{option}&e. Type &fcancel &eto abort."
@@ -251,3 +255,21 @@ gui:
     locked: "{prefix}&cThis file is being edited by another admin."
     edit-no-permission: "{prefix}&cYou do not have permission to edit configuration values."
     validate-failed: "{prefix}&cConfiguration is invalid: {error}"
+
+validation:
+  integer: "must be an integer"
+  number: "must be a number"
+  range: "number out of range"
+  list-item: "list entry cannot be empty"
+  map-format: "expected KEY:VALUE pairs separated by commas"
+  map-duplicate: "duplicate key"
+  unknown-material: "unknown block material"
+  not-tool: "item is not a pickaxe, shovel or axe"
+  unknown-effect: "unknown potion effect"
+  amplifier-range: "amplifier must be 0-255"
+  positive-number: "number must be greater than 0"
+  unknown-ability: "unknown ability id"
+  empty-world: "world name cannot be empty"
+  unknown-item: "unknown item material"
+  duplicate: "duplicate entry"
+  empty-key: "key cannot be empty"

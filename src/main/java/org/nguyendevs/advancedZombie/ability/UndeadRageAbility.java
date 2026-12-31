@@ -12,6 +12,10 @@ import org.nguyendevs.advancedZombie.combat.CombatMath;
 import org.nguyendevs.advancedZombie.combat.UndeadRageMath;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.UndeadRageConfig;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
+import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+import org.bukkit.Material;
+import java.util.List;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -26,6 +30,26 @@ public final class UndeadRageAbility
     @Override
     public String id() {
         return FeatureIds.UNDEAD_RAGE;
+    }
+
+    @Override
+    public FeatureSchema featureSchema() {
+        String p = "feature.undead-rage.options.";
+        return new FeatureSchema(
+                FeatureIds.UNDEAD_RAGE,
+                "feature.undead-rage.name",
+                "feature.undead-rage.description",
+                Material.BLAZE_POWDER,
+                true,
+                List.of(
+                        OptionSchema.decimal("duration-seconds", p + "duration-seconds.label",
+                                p + "duration-seconds.description", Material.CLOCK, 0.05, 3600),
+                        OptionSchema.decimal("damage-bonus-percent", p + "damage-bonus-percent.label",
+                                p + "damage-bonus-percent.description", Material.IRON_SWORD, 0, 10000),
+                        OptionSchema.decimal("speed-bonus-percent", p + "speed-bonus-percent.label",
+                                p + "speed-bonus-percent.description", Material.SUGAR, 0, 10000)
+                )
+        );
     }
 
     @Override

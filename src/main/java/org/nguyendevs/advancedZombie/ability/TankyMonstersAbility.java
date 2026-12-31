@@ -1,15 +1,36 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.Material;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.nguyendevs.advancedZombie.combat.CombatMath;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.TankyMonstersConfig;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
+import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+
+import java.util.List;
 
 public final class TankyMonstersAbility implements Ability, Ability.Damaged {
 
     @Override
     public String id() {
         return FeatureIds.TANKY_MONSTERS;
+    }
+
+    @Override
+    public FeatureSchema featureSchema() {
+        String p = "feature.tanky-monsters.options.";
+        return new FeatureSchema(
+                FeatureIds.TANKY_MONSTERS,
+                "feature.tanky-monsters.name",
+                "feature.tanky-monsters.description",
+                Material.SHIELD,
+                true,
+                List.of(OptionSchema.decimal("damage-reduction-percent",
+                        p + "damage-reduction-percent.label",
+                        p + "damage-reduction-percent.description",
+                        Material.IRON_CHESTPLATE, 0, 100))
+        );
     }
 
     @Override

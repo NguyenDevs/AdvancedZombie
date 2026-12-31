@@ -7,6 +7,10 @@ import org.nguyendevs.advancedZombie.action.BreakBlockAction;
 import org.nguyendevs.advancedZombie.config.BreakBlockConfig;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.ToolProfile;
+import org.nguyendevs.advancedZombie.gui.schema.ConfigValidators;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
+import org.nguyendevs.advancedZombie.gui.schema.MapValueType;
+import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
 import org.nguyendevs.advancedZombie.path.BlockSnapshot;
 import org.nguyendevs.advancedZombie.path.BreakActionFactory;
 import org.nguyendevs.advancedZombie.path.MovementRule;
@@ -24,6 +28,43 @@ public final class BreakBlockAbility implements Ability, Ability.Movement {
     @Override
     public String id() {
         return FeatureIds.BREAK_BLOCK;
+    }
+
+    @Override
+    public FeatureSchema featureSchema() {
+        String p = "feature.break-block.options.";
+        return new FeatureSchema(
+                FeatureIds.BREAK_BLOCK,
+                "feature.break-block.name",
+                "feature.break-block.description",
+                Material.DIAMOND_PICKAXE,
+                true,
+                List.of(
+                        OptionSchema.decimal("max-target-distance", p + "max-target-distance.label",
+                                p + "max-target-distance.description", Material.ENDER_PEARL, 0.1, 512),
+                        OptionSchema.bool("drop-blocks", p + "drop-blocks.label",
+                                p + "drop-blocks.description", Material.CHEST),
+                        OptionSchema.decimal("hardness-multiplier", p + "hardness-multiplier.label",
+                                p + "hardness-multiplier.description", Material.IRON_PICKAXE, 0.01, 100),
+                        OptionSchema.decimal("speed-factor", p + "speed-factor.label",
+                                p + "speed-factor.description", Material.GOLDEN_PICKAXE, 0.01, 100),
+                        OptionSchema.decimal("min-ticks", p + "min-ticks.label",
+                                p + "min-ticks.description", Material.CLOCK, 1, 100000),
+                        OptionSchema.decimal("break-cost-divisor", p + "break-cost-divisor.label",
+                                p + "break-cost-divisor.description", Material.COMPASS, 0.01, 10000),
+                        OptionSchema.stringList("allowed-tools", p + "allowed-tools.label",
+                                p + "allowed-tools.description", Material.IRON_PICKAXE, ConfigValidators::toolList),
+                        OptionSchema.stringMap("tool-speeds", p + "tool-speeds.label",
+                                p + "tool-speeds.description", Material.BLAZE_POWDER,
+                                MapValueType.DOUBLE, ConfigValidators::toolSpeedMap),
+                        OptionSchema.stringList("pickaxe-blocks", p + "pickaxe-blocks.label",
+                                p + "pickaxe-blocks.description", Material.STONE, ConfigValidators::materialList),
+                        OptionSchema.stringList("shovel-blocks", p + "shovel-blocks.label",
+                                p + "shovel-blocks.description", Material.DIRT, ConfigValidators::materialList),
+                        OptionSchema.stringList("axe-blocks", p + "axe-blocks.label",
+                                p + "axe-blocks.description", Material.OAK_LOG, ConfigValidators::materialList)
+                )
+        );
     }
 
     @Override

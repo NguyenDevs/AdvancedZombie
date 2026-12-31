@@ -1,6 +1,7 @@
 package org.nguyendevs.advancedZombie.ability;
 
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Silverfish;
@@ -13,7 +14,12 @@ import org.bukkit.potion.PotionEffectType;
 import org.nguyendevs.advancedZombie.combat.SilverfishMath;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.SilverfishSummonConfig;
+import org.nguyendevs.advancedZombie.gui.schema.ConfigValidators;
+import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
+import org.nguyendevs.advancedZombie.gui.schema.MapValueType;
+import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -24,6 +30,40 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
     @Override
     public String id() {
         return FeatureIds.SILVERFISH_SUMMON;
+    }
+
+    @Override
+    public FeatureSchema featureSchema() {
+        String p = "feature.silverfish-summon.options.";
+        return new FeatureSchema(
+                FeatureIds.SILVERFISH_SUMMON,
+                "feature.silverfish-summon.name",
+                "feature.silverfish-summon.description",
+                Material.INFESTED_STONE,
+                true,
+                List.of(
+                        OptionSchema.decimal("chance-percent",
+                                p + "chance-percent.label", p + "chance-percent.description",
+                                Material.ENDER_EYE, 0, 100),
+                        OptionSchema.integer("min-count",
+                                p + "min-count.label", p + "min-count.description",
+                                Material.SILVERFISH_SPAWN_EGG, 0, Integer.MAX_VALUE),
+                        OptionSchema.integer("max-count",
+                                p + "max-count.label", p + "max-count.description",
+                                Material.SILVERFISH_SPAWN_EGG, 0, Integer.MAX_VALUE),
+                        OptionSchema.decimal("debuff.min-duration-seconds",
+                                p + "debuff.min-duration-seconds.label",
+                                p + "debuff.min-duration-seconds.description",
+                                Material.CLOCK, 0.05, 3600),
+                        OptionSchema.decimal("debuff.max-duration-seconds",
+                                p + "debuff.max-duration-seconds.label",
+                                p + "debuff.max-duration-seconds.description",
+                                Material.CLOCK, 0.05, 3600),
+                        OptionSchema.stringMap("debuff.effects",
+                                p + "debuff.effects.label", p + "debuff.effects.description",
+                                Material.SPIDER_EYE, MapValueType.INTEGER, ConfigValidators::debuffEffectsMap)
+                )
+        );
     }
 
     @Override
