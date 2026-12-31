@@ -239,6 +239,31 @@ class PathPlannerTest {
     }
 
     @Test
+    void digsDiagonallyThroughSolidTerrain() {
+        FakeWorld world = solidWorld(60, 70);
+        world.set(new Pos(0, 64, 0), BlockSnapshot.AIR);
+        world.set(new Pos(0, 65, 0), BlockSnapshot.AIR);
+        Pos goal = new Pos(2, 64, 2);
+        world.set(goal, BlockSnapshot.AIR);
+        world.set(goal.up(), BlockSnapshot.AIR);
+        Predicate<BlockSnapshot> canBreak = block -> block.id().equals("STONE");
+        ToDoubleFunction<BlockSnapshot> ticks = block -> 5.0;
+        BreakActionFactory factory = (pos, block, breakTicks) -> new RecordingAction(pos, breakTicks);
+        List<MovementRule> rules = List.of(
+                new WalkRule(),
+                new BreakThroughRule(canBreak, ticks, factory, 0.001)
+        );
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), goal, rules, 600);
+
+        Path path = result.path().orElseThrow();
+        assertTrue(path.steps().stream().anyMatch(step ->
+                step.from().x() != step.to().x() && step.from().z() != step.to().z()));
+        assertEquals(goal, path.steps().getLast().to());
+    }
+
+    @Test
     void digsStairsUpThroughSolidTerrain() {
         FakeWorld world = solidWorld(60, 80);
         world.set(new Pos(0, 64, 0), BlockSnapshot.AIR);

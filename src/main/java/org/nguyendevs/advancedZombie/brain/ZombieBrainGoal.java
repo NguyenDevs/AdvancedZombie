@@ -62,6 +62,14 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         return zombie;
     }
 
+    public boolean isDigging() {
+        return actionSteps != null && !actionSteps.isEmpty();
+    }
+
+    public UUID targetId() {
+        return targetId;
+    }
+
     @Override
     public boolean shouldActivate() {
         int now = Bukkit.getCurrentTick();
@@ -76,6 +84,11 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         LivingEntity target = findTarget(config, now);
         if (target == null) {
             nextPlanTick = now + global.replanTicks();
+            return false;
+        }
+        double shareRadius = config.breakBlock().digShareRadius();
+        if (shareRadius > 0.0 && manager.hasNearbyDigger(zombie, target.getUniqueId(), shareRadius)) {
+            nextPlanTick = now + Math.max(5, global.replanTicks() / 2);
             return false;
         }
         if (!manager.planningGate().tryAcquire(now, global.plansPerTick())) {

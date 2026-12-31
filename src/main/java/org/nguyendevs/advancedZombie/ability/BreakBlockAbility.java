@@ -133,6 +133,8 @@ public final class BreakBlockAbility
                                 p + "min-ticks.description", Material.CLOCK, 1, 100000),
                         OptionSchema.decimal("break-path-penalty", p + "break-path-penalty.label",
                                 p + "break-path-penalty.description", Material.COMPASS, 0.000001, 100000),
+                        OptionSchema.decimal("dig-share-radius", p + "dig-share-radius.label",
+                                p + "dig-share-radius.description", Material.LEAD, 0, 512),
                         OptionSchema.decimal("tool-chance-percent", p + "tool-chance-percent.label",
                                 p + "tool-chance-percent.description", Material.EMERALD, 0, 100),
                         OptionSchema.stringMap("tool-chances", p + "tool-chances.label",

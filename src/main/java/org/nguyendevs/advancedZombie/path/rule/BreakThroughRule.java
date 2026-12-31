@@ -38,8 +38,11 @@ public final class BreakThroughRule implements MovementRule {
 
     @Override
     public void expand(PathSearchContext context, Pos from, StepSink sink) {
-        for (int[] dir : RuleSupport.DIRECTIONS) {
-            Pos to = from.add(dir[0], 0, dir[1]);
+        for (int[] dir : RuleSupport.ALL_DIRECTIONS) {
+            int dx = dir[0];
+            int dz = dir[1];
+            boolean diagonal = RuleSupport.isDiagonal(dx, dz);
+            Pos to = from.add(dx, 0, dz);
             if (!RuleSupport.isLoaded(context, to)) {
                 continue;
             }
@@ -48,11 +51,20 @@ public final class BreakThroughRule implements MovementRule {
                 continue;
             }
 
+            List<Pos> cells = new ArrayList<>(6);
+            cells.add(to);
+            cells.add(to.up());
+            if (diagonal) {
+                cells.add(from.add(dx, 0, 0));
+                cells.add(from.add(dx, 1, 0));
+                cells.add(from.add(0, 0, dz));
+                cells.add(from.add(0, 1, dz));
+            }
+
             List<Action> actions = null;
             double extraCost = 0.0;
             boolean failed = false;
-
-            for (Pos cell : List.of(to, to.up())) {
+            for (Pos cell : new java.util.LinkedHashSet<>(cells)) {
                 BlockSnapshot block = context.block(cell);
                 if (block.lava()) {
                     failed = true;
@@ -72,7 +84,7 @@ public final class BreakThroughRule implements MovementRule {
                 }
                 extraCost += ticks * breakPenalty;
                 if (actions == null) {
-                    actions = new ArrayList<>(2);
+                    actions = new ArrayList<>(6);
                 }
                 actions.add(actionFactory.create(cell, block, ticks));
             }
@@ -81,7 +93,8 @@ public final class BreakThroughRule implements MovementRule {
                 continue;
             }
             List<Action> stepActions = actions == null ? List.of() : actions;
-            double baseCost = actions == null ? 1.0 : RuleSupport.breakStepCost(1.0);
+            double moveCost = diagonal ? 1.4 : 1.0;
+            double baseCost = actions == null ? moveCost : RuleSupport.breakStepCost(moveCost);
             sink.accept(to, baseCost + extraCost, stepActions);
         }
     }

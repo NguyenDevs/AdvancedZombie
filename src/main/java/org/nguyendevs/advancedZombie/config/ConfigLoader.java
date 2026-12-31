@@ -67,6 +67,7 @@ public final class ConfigLoader {
         double speedFactor = positiveDouble(config, "speed-factor", "speed-factor");
         double minTicks = positiveDouble(config, "min-ticks", "min-ticks");
         double breakPathPenalty = positiveDouble(config, "break-path-penalty", "break-path-penalty");
+        double digShareRadius = nonNegativeDouble(config, "dig-share-radius", "dig-share-radius");
         double toolChancePercent = percent(config, "tool-chance-percent", "tool-chance-percent");
 
         EnumMap<ToolCategory, EnumSet<Material>> categoryBlocks = new EnumMap<>(ToolCategory.class);
@@ -139,6 +140,7 @@ public final class ConfigLoader {
                 speedFactor,
                 minTicks,
                 breakPathPenalty,
+                digShareRadius,
                 toolChancePercent,
                 tools,
                 toolChances

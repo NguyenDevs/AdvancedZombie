@@ -15,6 +15,7 @@ public final class BreakBlockConfig {
     private final double speedFactor;
     private final double minTicks;
     private final double breakPathPenalty;
+    private final double digShareRadius;
     private final double toolChancePercent;
     private final Map<Material, ToolProfile> tools;
     private final Map<Material, Double> toolChances;
@@ -27,6 +28,7 @@ public final class BreakBlockConfig {
             double speedFactor,
             double minTicks,
             double breakPathPenalty,
+            double digShareRadius,
             double toolChancePercent,
             Map<Material, ToolProfile> tools,
             Map<Material, Double> toolChances
@@ -38,6 +40,7 @@ public final class BreakBlockConfig {
         this.speedFactor = speedFactor;
         this.minTicks = minTicks;
         this.breakPathPenalty = breakPathPenalty;
+        this.digShareRadius = digShareRadius;
         this.toolChancePercent = toolChancePercent;
         this.tools = Map.copyOf(tools);
         this.toolChances = Map.copyOf(toolChances);
@@ -69,6 +72,10 @@ public final class BreakBlockConfig {
 
     public double breakPathPenalty() {
         return breakPathPenalty;
+    }
+
+    public double digShareRadius() {
+        return digShareRadius;
     }
 
     public double toolChancePercent() {

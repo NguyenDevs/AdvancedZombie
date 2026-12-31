@@ -11,6 +11,8 @@ speed-factor: 0.25
 min-ticks: 5.0
 # Extra A* cost per break tick. Very small values make zombies prefer breaking through the shortest route.
 break-path-penalty: 0.0001
+# Radius in blocks where nearby zombies share one digger instead of digging separate tunnels.
+dig-share-radius: 8.0
 # Chance in percent that a spawned zombie receives a tool.
 tool-chance-percent: 100.0
 # Relative selection weight for each tool material when choosing a spawn tool.

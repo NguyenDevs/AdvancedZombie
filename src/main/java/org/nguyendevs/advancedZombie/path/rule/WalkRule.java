@@ -15,12 +15,18 @@ public final class WalkRule implements MovementRule {
 
     @Override
     public void expand(PathSearchContext context, Pos from, StepSink sink) {
-        for (int[] dir : RuleSupport.DIRECTIONS) {
-            Pos to = from.add(dir[0], 0, dir[1]);
+        for (int[] dir : RuleSupport.ALL_DIRECTIONS) {
+            int dx = dir[0];
+            int dz = dir[1];
+            Pos to = from.add(dx, 0, dz);
             if (!RuleSupport.isStandable(context, to)) {
                 continue;
             }
-            sink.accept(to, 1.0, List.of());
+            boolean diagonal = RuleSupport.isDiagonal(dx, dz);
+            if (diagonal && !RuleSupport.sideClearAt(context, from, dx, dz, 0)) {
+                continue;
+            }
+            sink.accept(to, diagonal ? 1.4 : 1.0, List.of());
         }
     }
 }

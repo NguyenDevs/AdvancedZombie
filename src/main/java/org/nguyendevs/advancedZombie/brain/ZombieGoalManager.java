@@ -80,6 +80,26 @@ public final class ZombieGoalManager {
         return new AbilityContext(services(), zombie);
     }
 
+    public boolean hasNearbyDigger(Zombie zombie, java.util.UUID targetId, double radius) {
+        double radiusSq = radius * radius;
+        for (ZombieBrainGoal goal : goals.values()) {
+            if (goal.zombie() == zombie || !goal.isDigging()) {
+                continue;
+            }
+            if (!targetId.equals(goal.targetId())) {
+                continue;
+            }
+            Zombie other = goal.zombie();
+            if (!other.isValid() || !other.getWorld().equals(zombie.getWorld())) {
+                continue;
+            }
+            if (other.getLocation().distanceSquared(zombie.getLocation()) <= radiusSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isActiveZombie(Zombie zombie) {
         return zombie.isValid() && !zombie.isDead()
                 && isWorldEnabled(zombie);

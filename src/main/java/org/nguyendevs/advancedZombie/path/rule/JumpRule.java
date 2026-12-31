@@ -19,8 +19,10 @@ public final class JumpRule implements MovementRule {
         if (!RuleSupport.isLoaded(context, overHead) || !RuleSupport.isClear(context, overHead)) {
             return;
         }
-        for (int[] dir : RuleSupport.DIRECTIONS) {
-            Pos to = from.add(dir[0], 1, dir[1]);
+        for (int[] dir : RuleSupport.ALL_DIRECTIONS) {
+            int dx = dir[0];
+            int dz = dir[1];
+            Pos to = from.add(dx, 1, dz);
             if (!RuleSupport.isLoaded(context, to)) {
                 continue;
             }
@@ -30,7 +32,12 @@ public final class JumpRule implements MovementRule {
             if (!RuleSupport.isStandable(context, to)) {
                 continue;
             }
-            sink.accept(to, 1.5, List.of());
+            boolean diagonal = RuleSupport.isDiagonal(dx, dz);
+            if (diagonal && (!RuleSupport.sideClearAt(context, from, dx, dz, 0)
+                    || !RuleSupport.sideClearAt(context, from, dx, dz, 1))) {
+                continue;
+            }
+            sink.accept(to, diagonal ? 1.9 : 1.5, List.of());
         }
     }
 }

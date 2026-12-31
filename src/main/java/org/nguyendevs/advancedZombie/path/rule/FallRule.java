@@ -15,12 +15,19 @@ public final class FallRule implements MovementRule {
 
     @Override
     public void expand(PathSearchContext context, Pos from, StepSink sink) {
-        for (int[] dir : RuleSupport.DIRECTIONS) {
-            Pos to = from.add(dir[0], -1, dir[1]);
+        for (int[] dir : RuleSupport.ALL_DIRECTIONS) {
+            int dx = dir[0];
+            int dz = dir[1];
+            Pos to = from.add(dx, -1, dz);
             if (!RuleSupport.isStandable(context, to)) {
                 continue;
             }
-            sink.accept(to, 1.2, List.of());
+            boolean diagonal = RuleSupport.isDiagonal(dx, dz);
+            if (diagonal && (!RuleSupport.sideClearAt(context, from, dx, dz, 0)
+                    || !RuleSupport.sideClearAt(context, from, dx, dz, -1))) {
+                continue;
+            }
+            sink.accept(to, diagonal ? 1.6 : 1.2, List.of());
         }
     }
 }

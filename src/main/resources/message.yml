@@ -82,6 +82,9 @@ feature:
       break-path-penalty:
         label: "Break Path Penalty"
         description: "Extra A* cost per break tick; smaller values prioritize breaking through the shortest route."
+      dig-share-radius:
+        label: "Dig Share Radius"
+        description: "Radius where nearby zombies follow one digger instead of digging separate tunnels."
       tool-chance-percent:
         label: "Tool Chance Percent"
         description: "Chance in percent that a spawned zombie receives a tool."
