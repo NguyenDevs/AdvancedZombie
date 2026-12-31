@@ -23,7 +23,12 @@ import org.nguyendevs.advancedZombie.brain.ZombieListener;
 import org.nguyendevs.advancedZombie.command.AzCommand;
 import org.nguyendevs.advancedZombie.config.ConfigBundle;
 import org.nguyendevs.advancedZombie.config.ConfigException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.nguyendevs.advancedZombie.config.ConfigLoader;
+import org.nguyendevs.advancedZombie.config.ConfigLockManager;
 import org.nguyendevs.advancedZombie.config.ConfigManager;
+import org.nguyendevs.advancedZombie.gui.GuiManager;
+import org.nguyendevs.advancedZombie.message.MessageService;
 import org.nguyendevs.advancedZombie.path.PathPlanner;
 import org.nguyendevs.advancedZombie.protection.CompositeProtectionHook;
 import org.nguyendevs.advancedZombie.protection.EntityChangeBlockProtection;
@@ -37,6 +42,9 @@ public final class AdvancedZombie extends JavaPlugin {
 
     private ConfigManager configManager;
     private ConfigBundle config;
+    private MessageService messageService;
+    private ConfigLockManager configLocks;
+    private GuiManager guiManager;
     private ZombieGoalManager goalManager;
     private BukkitTask tickerTask;
 
@@ -54,6 +62,11 @@ public final class AdvancedZombie extends JavaPlugin {
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
+
+        messageService = new MessageService(this);
+        messageService.load();
+        configLocks = new ConfigLockManager();
+        guiManager = new GuiManager(this);
 
         GoalKey<Zombie> goalKey = GoalKey.of(Zombie.class, new NamespacedKey(this, "zombie_brain"));
         AbilityRegistry abilities = new AbilityRegistry(List.of(
@@ -94,6 +107,12 @@ public final class AdvancedZombie extends JavaPlugin {
             tickerTask.cancel();
             tickerTask = null;
         }
+        if (guiManager != null) {
+            guiManager.closeAll();
+        }
+        if (configLocks != null) {
+            configLocks.clear();
+        }
         if (goalManager != null) {
             goalManager.shutdown();
         }
@@ -108,10 +127,40 @@ public final class AdvancedZombie extends JavaPlugin {
         return goalManager;
     }
 
+    public MessageService messageService() {
+        return messageService;
+    }
+
+    public ConfigLockManager configLocks() {
+        return configLocks;
+    }
+
+    public GuiManager guiManager() {
+        return guiManager;
+    }
+
+    public ConfigManager configManager() {
+        return configManager;
+    }
+
     public void reloadPluginConfig() {
         ConfigBundle newConfig = configManager.reload();
+        messageService.load();
         goalManager.reloadConfig(newConfig);
         this.config = newConfig;
+    }
+
+    public void setFeatureEnabled(String featureId, boolean enabled) {
+        String path = "features/" + featureId + ".yml";
+        YamlConfiguration yaml = configManager.readUserFile(path);
+        yaml.set("enabled", enabled);
+        try {
+            ConfigLoader.validateFeature(featureId, yaml);
+        } catch (ConfigException exception) {
+            throw new ConfigException(path + ": " + exception.getMessage());
+        }
+        configManager.saveUserFile(path, yaml);
+        reloadPluginConfig();
     }
 
     private ProtectionHook createProtection() {

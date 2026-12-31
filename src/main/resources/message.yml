@@ -8,6 +8,7 @@ general:
     success: "{prefix}&aDone."
     reload: "{prefix}&aReloaded all configuration and messages."
     syntax-error: "{prefix}&cInvalid syntax. Usage: {usage}"
+    unknown-subcommand: "{prefix}&cUnknown subcommand: {value}. Use /az help."
     error: "{prefix}&cAn error occurred: {error}"
   feature:
     enabled: "{prefix}&aFeature {feature} is now enabled."

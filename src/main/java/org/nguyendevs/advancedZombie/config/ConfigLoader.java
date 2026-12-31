@@ -201,6 +201,19 @@ public final class ConfigLoader {
         );
     }
 
+    public static void validateFeature(String featureId, FileConfiguration config) {
+        switch (featureId) {
+            case FeatureIds.BREAK_BLOCK -> loadBreakBlock(config);
+            case FeatureIds.UNDEAD_RAGE -> loadUndeadRage(config);
+            case FeatureIds.FORCE_OF_THE_UNDEAD -> loadForceOfUndead(config);
+            case FeatureIds.MOB_CRITICAL_STRIKES -> loadMobCriticalStrikes(config);
+            case FeatureIds.TANKY_MONSTERS -> loadTankyMonsters(config);
+            case FeatureIds.ARMOR_PIERCING -> loadArmorPiercing(config);
+            case FeatureIds.SILVERFISH_SUMMON -> loadSilverfishSummon(config);
+            default -> throw new ConfigException("unknown feature id '" + featureId + "'");
+        }
+    }
+
     public static ProfilesConfig loadProfiles(FileConfiguration config) {
         ConfigurationSection profilesSection = requireSection(config, "profiles", "profiles");
         Set<String> names = new LinkedHashSet<>(profilesSection.getKeys(false));

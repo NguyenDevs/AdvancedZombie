@@ -171,6 +171,18 @@ public final class ConfigManager {
         return paths;
     }
 
+    public YamlConfiguration readUserFile(String path) {
+        File file = new File(dataFolder, path);
+        if (!file.isFile()) {
+            throw new ConfigException(path + ": file not found");
+        }
+        return readYaml(path, file);
+    }
+
+    public void saveUserFile(String path, YamlConfiguration yaml) {
+        saveYaml(yaml, new File(dataFolder, path), path);
+    }
+
     private YamlConfiguration readYaml(String path, File file) {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.options().parseComments(true);
@@ -220,10 +232,24 @@ public final class ConfigManager {
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
             throw new ConfigException(path + ": cannot create directory " + parent.getAbsolutePath());
         }
+        File temp = null;
         try {
-            yaml.save(file);
+            File directory = parent == null ? dataFolder : parent;
+            temp = File.createTempFile(file.getName() + ".", ".tmp", directory);
+            yaml.save(temp);
+            try {
+                Files.move(temp.toPath(), file.toPath(),
+                        StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException ignored) {
+                Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+            temp = null;
         } catch (IOException exception) {
             throw new ConfigException(path + ": failed to save: " + exception.getMessage());
+        } finally {
+            if (temp != null && temp.exists() && !temp.delete()) {
+                plugin.getLogger().warning(path + ": could not delete temporary file " + temp.getName());
+            }
         }
     }
 

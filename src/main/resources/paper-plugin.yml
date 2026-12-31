@@ -11,3 +11,33 @@ dependencies:
     WorldGuard:
       load: BEFORE
       required: false
+
+permissions:
+  advancedzombie.admin:
+    description: Grants all AdvancedZombie permissions.
+    default: op
+    children:
+      advancedzombie.command.help: true
+      advancedzombie.command.gui: true
+      advancedzombie.command.reload: true
+      advancedzombie.command.feature: true
+      advancedzombie.gui.view: true
+      advancedzombie.gui.edit: true
+  advancedzombie.command.help:
+    description: Use /az help.
+    default: op
+  advancedzombie.command.gui:
+    description: Use /az gui.
+    default: op
+  advancedzombie.command.reload:
+    description: Use /az reload.
+    default: op
+  advancedzombie.command.feature:
+    description: Use /az feature.
+    default: op
+  advancedzombie.gui.view:
+    description: View the AdvancedZombie GUI.
+    default: op
+  advancedzombie.gui.edit:
+    description: Edit values in the AdvancedZombie GUI.
+    default: op
