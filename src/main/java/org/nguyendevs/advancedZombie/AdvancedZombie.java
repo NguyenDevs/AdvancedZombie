@@ -9,6 +9,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.nguyendevs.advancedZombie.ability.AbilityRegistry;
 import org.nguyendevs.advancedZombie.ability.BreakBlockAbility;
+import org.nguyendevs.advancedZombie.ability.UndeadRageAbility;
 import org.nguyendevs.advancedZombie.ability.WalkAbility;
 import org.nguyendevs.advancedZombie.brain.AbilityListener;
 import org.nguyendevs.advancedZombie.brain.PlanningGate;
@@ -52,7 +53,8 @@ public final class AdvancedZombie extends JavaPlugin {
         GoalKey<Zombie> goalKey = GoalKey.of(Zombie.class, new NamespacedKey(this, "zombie_brain"));
         AbilityRegistry abilities = new AbilityRegistry(List.of(
                 new WalkAbility(),
-                new BreakBlockAbility()
+                new BreakBlockAbility(),
+                new UndeadRageAbility()
         ));
         ProtectionHook protection = createProtection();
 
