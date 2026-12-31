@@ -16,18 +16,18 @@ public final class DigDownRule implements MovementRule {
     private final Predicate<BlockSnapshot> canBreak;
     private final ToDoubleFunction<BlockSnapshot> breakTicks;
     private final BreakActionFactory actionFactory;
-    private final double costDivisor;
+    private final double breakPenalty;
 
     public DigDownRule(
             Predicate<BlockSnapshot> canBreak,
             ToDoubleFunction<BlockSnapshot> breakTicks,
             BreakActionFactory actionFactory,
-            double costDivisor
+            double breakPenalty
     ) {
         this.canBreak = canBreak;
         this.breakTicks = breakTicks;
         this.actionFactory = actionFactory;
-        this.costDivisor = costDivisor;
+        this.breakPenalty = breakPenalty;
     }
 
     @Override
@@ -54,6 +54,6 @@ public final class DigDownRule implements MovementRule {
             return;
         }
         Action action = actionFactory.create(to, block, ticks);
-        sink.accept(to, 1.0 + ticks / costDivisor, List.of(action));
+        sink.accept(to, 1.0 + ticks * breakPenalty, List.of(action));
     }
 }

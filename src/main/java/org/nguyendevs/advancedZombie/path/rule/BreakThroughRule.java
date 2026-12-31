@@ -17,18 +17,18 @@ public final class BreakThroughRule implements MovementRule {
     private final Predicate<BlockSnapshot> canBreak;
     private final ToDoubleFunction<BlockSnapshot> breakTicks;
     private final BreakActionFactory actionFactory;
-    private final double costDivisor;
+    private final double breakPenalty;
 
     public BreakThroughRule(
             Predicate<BlockSnapshot> canBreak,
             ToDoubleFunction<BlockSnapshot> breakTicks,
             BreakActionFactory actionFactory,
-            double costDivisor
+            double breakPenalty
     ) {
         this.canBreak = canBreak;
         this.breakTicks = breakTicks;
         this.actionFactory = actionFactory;
-        this.costDivisor = costDivisor;
+        this.breakPenalty = breakPenalty;
     }
 
     @Override
@@ -70,7 +70,7 @@ public final class BreakThroughRule implements MovementRule {
                     failed = true;
                     break;
                 }
-                extraCost += ticks / costDivisor;
+                extraCost += ticks * breakPenalty;
                 if (actions == null) {
                     actions = new ArrayList<>(2);
                 }

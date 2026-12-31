@@ -65,7 +65,7 @@ public final class ConfigLoader {
         double hardnessMultiplier = positiveDouble(config, "hardness-multiplier", "hardness-multiplier");
         double speedFactor = positiveDouble(config, "speed-factor", "speed-factor");
         double minTicks = positiveDouble(config, "min-ticks", "min-ticks");
-        double breakCostDivisor = positiveDouble(config, "break-cost-divisor", "break-cost-divisor");
+        double breakPathPenalty = positiveDouble(config, "break-path-penalty", "break-path-penalty");
 
         EnumMap<ToolCategory, EnumSet<Material>> categoryBlocks = new EnumMap<>(ToolCategory.class);
         for (ToolCategory category : ToolCategory.values()) {
@@ -115,7 +115,7 @@ public final class ConfigLoader {
                 hardnessMultiplier,
                 speedFactor,
                 minTicks,
-                breakCostDivisor,
+                breakPathPenalty,
                 tools
         );
     }
@@ -143,8 +143,9 @@ public final class ConfigLoader {
 
     public static TankyMonstersConfig loadTankyMonsters(FileConfiguration config) {
         boolean enabled = requireBoolean(config, "enabled", "enabled");
+        double chance = percent(config, "chance-percent", "chance-percent");
         double reduction = percent(config, "damage-reduction-percent", "damage-reduction-percent");
-        return new TankyMonstersConfig(enabled, reduction);
+        return new TankyMonstersConfig(enabled, chance, reduction);
     }
 
     public static ArmorPiercingConfig loadArmorPiercing(FileConfiguration config) {

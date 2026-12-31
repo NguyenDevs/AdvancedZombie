@@ -44,7 +44,7 @@ class PathPlannerTest {
     }
 
     @Test
-    void openDoorIsUsedInsteadOfBreakingWall() {
+    void prefersBreakingWallOverLongerDetour() {
         FakeWorld world = flatWorld();
         for (int z = -6; z <= 6; z++) {
             if (z == 2) {
@@ -58,9 +58,9 @@ class PathPlannerTest {
                 world, new Pos(0, 64, 0), new Pos(5, 64, 0), breakingRules(), 600);
 
         Path path = result.path().orElseThrow();
-        assertTrue(path.firstStepWithActions().isEmpty(), "path through the door must not include actions");
-        assertTrue(path.steps().stream().anyMatch(step -> step.to().equals(new Pos(2, 64, 2))),
-                "path should go through the open doorway");
+        PathStep breakStep = path.firstStepWithActions().orElseThrow();
+        assertEquals(new Pos(2, 64, 0), breakStep.to());
+        assertEquals(new Pos(5, 64, 0), path.steps().getLast().to());
     }
 
     @Test
@@ -193,8 +193,8 @@ class PathPlannerTest {
                 new WalkRule(),
                 new JumpRule(),
                 new FallRule(),
-                new BreakThroughRule(canBreak, ticks, factory, 1.0),
-                new DigDownRule(canBreak, ticks, factory, 1.0)
+                new BreakThroughRule(canBreak, ticks, factory, 0.001),
+                new DigDownRule(canBreak, ticks, factory, 0.001)
         );
     }
 

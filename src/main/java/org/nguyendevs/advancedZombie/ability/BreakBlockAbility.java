@@ -70,8 +70,8 @@ public final class BreakBlockAbility implements Ability, Ability.Movement, Abili
                                 p + "speed-factor.description", Material.GOLDEN_PICKAXE, 0.01, 100),
                         OptionSchema.decimal("min-ticks", p + "min-ticks.label",
                                 p + "min-ticks.description", Material.CLOCK, 1, 100000),
-                        OptionSchema.decimal("break-cost-divisor", p + "break-cost-divisor.label",
-                                p + "break-cost-divisor.description", Material.COMPASS, 0.01, 10000),
+                        OptionSchema.decimal("break-path-penalty", p + "break-path-penalty.label",
+                                p + "break-path-penalty.description", Material.COMPASS, 0.000001, 100000),
                         OptionSchema.stringList("allowed-tools", p + "allowed-tools.label",
                                 p + "allowed-tools.description", Material.IRON_PICKAXE, ConfigValidators::toolList),
                         OptionSchema.stringMap("tool-speeds", p + "tool-speeds.label",
@@ -128,8 +128,8 @@ public final class BreakBlockAbility implements Ability, Ability.Movement, Abili
         };
 
         return List.of(
-                new BreakThroughRule(canBreak, breakTicks, actionFactory, config.breakCostDivisor()),
-                new DigDownRule(canBreak, breakTicks, actionFactory, config.breakCostDivisor())
+                new BreakThroughRule(canBreak, breakTicks, actionFactory, config.breakPathPenalty()),
+                new DigDownRule(canBreak, breakTicks, actionFactory, config.breakPathPenalty())
         );
     }
 

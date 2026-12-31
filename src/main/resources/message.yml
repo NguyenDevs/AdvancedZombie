@@ -50,9 +50,9 @@ feature:
       min-ticks:
         label: "Minimum Break Ticks"
         description: "Minimum ticks needed to break any block."
-      break-cost-divisor:
-        label: "Break Cost Divisor"
-        description: "A* cost of breaking is break ticks divided by this value; lower means less willing to dig."
+      break-path-penalty:
+        label: "Break Path Penalty"
+        description: "Extra A* cost per break tick; smaller values prioritize breaking through the shortest route."
       allowed-tools:
         label: "Allowed Tools"
         description: "Tool materials that can use this feature."
@@ -102,6 +102,9 @@ feature:
     name: "Tanky Monsters"
     description: "Reduce incoming damage."
     options:
+      chance-percent:
+        label: "Chance Percent"
+        description: "Chance in percent to reduce an incoming hit."
       damage-reduction-percent:
         label: "Damage Reduction Percent"
         description: "Damage reduction percent (0-100); VOID and KILL are never reduced."

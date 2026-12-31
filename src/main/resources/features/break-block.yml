@@ -9,8 +9,8 @@ drop-blocks: true
 hardness-multiplier: 1.5
 speed-factor: 0.25
 min-ticks: 5.0
-# A* cost of breaking a block is break-ticks divided by this value; lower means less willing to dig.
-break-cost-divisor: 1.0
+# Extra A* cost per break tick. Very small values make zombies prefer breaking through the shortest route.
+break-path-penalty: 0.001
 
 # Tools that can use the block breaking ability.
 allowed-tools:

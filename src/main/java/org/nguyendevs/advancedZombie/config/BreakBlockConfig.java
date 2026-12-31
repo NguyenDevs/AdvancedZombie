@@ -13,7 +13,7 @@ public final class BreakBlockConfig {
     private final double hardnessMultiplier;
     private final double speedFactor;
     private final double minTicks;
-    private final double breakCostDivisor;
+    private final double breakPathPenalty;
     private final Map<Material, ToolProfile> tools;
 
     BreakBlockConfig(
@@ -23,7 +23,7 @@ public final class BreakBlockConfig {
             double hardnessMultiplier,
             double speedFactor,
             double minTicks,
-            double breakCostDivisor,
+            double breakPathPenalty,
             Map<Material, ToolProfile> tools
     ) {
         this.enabled = enabled;
@@ -32,7 +32,7 @@ public final class BreakBlockConfig {
         this.hardnessMultiplier = hardnessMultiplier;
         this.speedFactor = speedFactor;
         this.minTicks = minTicks;
-        this.breakCostDivisor = breakCostDivisor;
+        this.breakPathPenalty = breakPathPenalty;
         this.tools = Map.copyOf(tools);
     }
 
@@ -60,8 +60,8 @@ public final class BreakBlockConfig {
         return minTicks;
     }
 
-    public double breakCostDivisor() {
-        return breakCostDivisor;
+    public double breakPathPenalty() {
+        return breakPathPenalty;
     }
 
     public ToolProfile toolProfile(Material material) {

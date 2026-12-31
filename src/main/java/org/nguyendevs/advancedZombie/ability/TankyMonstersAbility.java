@@ -12,6 +12,7 @@ import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
 import org.nguyendevs.advancedZombie.sound.SoundEffect;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 public final class TankyMonstersAbility implements Ability, Ability.Damaged {
 
@@ -29,10 +30,14 @@ public final class TankyMonstersAbility implements Ability, Ability.Damaged {
                 "feature.tanky-monsters.description",
                 Material.SHIELD,
                 true,
-                List.of(OptionSchema.decimal("damage-reduction-percent",
-                        p + "damage-reduction-percent.label",
-                        p + "damage-reduction-percent.description",
-                        Material.IRON_CHESTPLATE, 0, 100))
+                List.of(
+                        OptionSchema.decimal("chance-percent",
+                                p + "chance-percent.label", p + "chance-percent.description",
+                                Material.ENDER_EYE, 0, 100),
+                        OptionSchema.decimal("damage-reduction-percent",
+                                p + "damage-reduction-percent.label",
+                                p + "damage-reduction-percent.description",
+                                Material.IRON_CHESTPLATE, 0, 100))
         );
     }
 
@@ -43,6 +48,9 @@ public final class TankyMonstersAbility implements Ability, Ability.Damaged {
             return;
         }
         if (!CombatMath.isReducibleDamageCause(event.getCause().name())) {
+            return;
+        }
+        if (ThreadLocalRandom.current().nextDouble() * 100.0 >= config.chancePercent()) {
             return;
         }
         double original = event.getDamage();

@@ -1,4 +1,6 @@
 # Enable the ability for all active zombies.
 enabled: true
+# Chance in percent to reduce an incoming hit.
+chance-percent: 40.0
 # Damage reduction percent (0-100); VOID and KILL damage are never reduced.
 damage-reduction-percent: 30.0
