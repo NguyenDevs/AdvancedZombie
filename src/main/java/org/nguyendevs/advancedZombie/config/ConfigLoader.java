@@ -44,6 +44,8 @@ public final class ConfigLoader {
         int walkTimeout = positiveInt(performance, "walk-timeout-ticks", "performance.walk-timeout-ticks");
         int targetSearch = positiveInt(performance, "target-search-interval-ticks",
                 "performance.target-search-interval-ticks");
+        ConfigurationSection gui = requireSection(config, "gui", "gui");
+        int guiInputTimeout = positiveInt(gui, "input-timeout-seconds", "gui.input-timeout-seconds");
         return new GlobalConfig(
                 disabledWorlds,
                 updateCheck,
@@ -54,7 +56,8 @@ public final class ConfigLoader {
                 replanJitter,
                 postActionReplan,
                 walkTimeout,
-                targetSearch
+                targetSearch,
+                guiInputTimeout
         );
     }
 

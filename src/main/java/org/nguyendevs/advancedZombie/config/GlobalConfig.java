@@ -14,6 +14,7 @@ public final class GlobalConfig {
     private final int postActionReplanTicks;
     private final int walkTimeoutTicks;
     private final int targetSearchIntervalTicks;
+    private final int guiInputTimeoutSeconds;
 
     GlobalConfig(
             Set<String> disabledWorlds,
@@ -25,7 +26,8 @@ public final class GlobalConfig {
             int replanJitterTicks,
             int postActionReplanTicks,
             int walkTimeoutTicks,
-            int targetSearchIntervalTicks
+            int targetSearchIntervalTicks,
+            int guiInputTimeoutSeconds
     ) {
         this.disabledWorlds = Set.copyOf(disabledWorlds);
         this.updateCheck = updateCheck;
@@ -37,6 +39,7 @@ public final class GlobalConfig {
         this.postActionReplanTicks = postActionReplanTicks;
         this.walkTimeoutTicks = walkTimeoutTicks;
         this.targetSearchIntervalTicks = targetSearchIntervalTicks;
+        this.guiInputTimeoutSeconds = guiInputTimeoutSeconds;
     }
 
     public boolean isWorldEnabled(String worldName) {
@@ -81,5 +84,9 @@ public final class GlobalConfig {
 
     public int targetSearchIntervalTicks() {
         return targetSearchIntervalTicks;
+    }
+
+    public int guiInputTimeoutSeconds() {
+        return guiInputTimeoutSeconds;
     }
 }

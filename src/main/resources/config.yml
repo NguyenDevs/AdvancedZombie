@@ -21,3 +21,8 @@ performance:
   walk-timeout-ticks: 100
   # Ticks between searches for a new player target.
   target-search-interval-ticks: 40
+
+# GUI settings.
+gui:
+  # Seconds to wait for chat input before cancelling.
+  input-timeout-seconds: 60

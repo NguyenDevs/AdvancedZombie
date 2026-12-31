@@ -1,0 +1,252 @@
+# Shared prefix added to chat messages via the {prefix} placeholder.
+prefix: "&8[&#00FF88AdvancedZombie&8] &r"
+
+general:
+  no-permission: "{prefix}&cYou do not have permission to do that."
+  player-only: "{prefix}&cOnly players can use this command."
+  command:
+    success: "{prefix}&aDone."
+    reload: "{prefix}&aReloaded all configuration and messages."
+    syntax-error: "{prefix}&cInvalid syntax. Usage: {usage}"
+    error: "{prefix}&cAn error occurred: {error}"
+  feature:
+    enabled: "{prefix}&aFeature {feature} is now enabled."
+    disabled: "{prefix}&cFeature {feature} is now disabled."
+    unknown: "{prefix}&cUnknown feature: {feature}. Available: {features}"
+    invalid-state: "{prefix}&cInvalid state '{value}'. Use 'on' or 'off'."
+    locked: "{prefix}&cFeature file {file} is being edited by another admin."
+    save-failed: "{prefix}&cCould not save feature {feature}: {error}"
+    usage: "/az feature <name> <on|off>"
+  help:
+    header: "{prefix}&aCommands you can use:"
+    entry: " &8- &f{usage} &7- {description}"
+    help-usage: "/az help"
+    gui-usage: "/az gui"
+    reload-usage: "/az reload"
+    feature-usage: "/az feature <name> <on|off>"
+    help-description: "Show available commands"
+    gui-description: "Open the management GUI"
+    reload-description: "Reload all configuration files"
+    feature-description: "Enable or disable a feature"
+
+feature:
+  break-block:
+    name: "Break Block"
+    description: "Zombies break blocks in the way to their target."
+    options:
+      max-target-distance:
+        label: "Max Target Distance"
+        description: "Maximum distance in blocks to search for and keep a player target."
+      drop-blocks:
+        label: "Drop Blocks"
+        description: "Drop block items when a zombie breaks a block."
+      hardness-multiplier:
+        label: "Hardness Multiplier"
+        description: "Multiplier applied to block hardness in the break time formula."
+      speed-factor:
+        label: "Speed Factor"
+        description: "Multiplier applied to tool speed in the break time formula."
+      min-ticks:
+        label: "Minimum Break Ticks"
+        description: "Minimum ticks needed to break any block."
+      break-cost-divisor:
+        label: "Break Cost Divisor"
+        description: "A* cost of breaking is break ticks divided by this value; lower means less willing to dig."
+      allowed-tools:
+        label: "Allowed Tools"
+        description: "Tool materials that can use this feature."
+      tool-speeds:
+        label: "Tool Speeds"
+        description: "Break speed by tool tier or exact material name: KEY:VALUE."
+      pickaxe-blocks:
+        label: "Pickaxe Blocks"
+        description: "Blocks breakable by pickaxes."
+      shovel-blocks:
+        label: "Shovel Blocks"
+        description: "Blocks breakable by shovels."
+      axe-blocks:
+        label: "Axe Blocks"
+        description: "Blocks breakable by axes."
+  undead-rage:
+    name: "Undead Rage"
+    description: "Gain damage and speed for a while after being attacked."
+    options:
+      duration-seconds:
+        label: "Duration Seconds"
+        description: "Rage duration in seconds after the zombie is attacked."
+      damage-bonus-percent:
+        label: "Damage Bonus Percent"
+        description: "Attack damage bonus percent while enraged."
+      speed-bonus-percent:
+        label: "Speed Bonus Percent"
+        description: "Movement speed bonus percent while enraged."
+  force-of-the-undead:
+    name: "Force of the Undead"
+    description: "Increase attack damage with a keyed attribute modifier."
+    options:
+      damage-bonus-percent:
+        label: "Damage Bonus Percent"
+        description: "Fixed attack damage bonus percent applied by a keyed attribute modifier."
+  mob-critical-strikes:
+    name: "Mob Critical Strikes"
+    description: "Chance to deal bonus damage."
+    options:
+      chance-percent:
+        label: "Chance Percent"
+        description: "Chance in percent to trigger a critical strike."
+      damage-percent:
+        label: "Damage Percent"
+        description: "Extra damage percent added to the hit on a critical strike."
+  tanky-monsters:
+    name: "Tanky Monsters"
+    description: "Reduce incoming damage."
+    options:
+      damage-reduction-percent:
+        label: "Damage Reduction Percent"
+        description: "Damage reduction percent (0-100); VOID and KILL are never reduced."
+  armor-piercing:
+    name: "Armor Piercing"
+    description: "Chance to deal a percentage of current health, ignoring armor and enchantments."
+    options:
+      chance-percent:
+        label: "Chance Percent"
+        description: "Chance in percent to trigger armor piercing."
+      health-percent:
+        label: "Health Percent"
+        description: "Percent of the player's current health dealt by the piercing hit."
+      leave-health:
+        label: "Leave Health"
+        description: "Minimum health left after the hit; this feature cannot kill."
+  silverfish-summon:
+    name: "Silverfish Summon"
+    description: "Summon silverfish on death; summoned silverfish apply debuffs on hit."
+    options:
+      chance-percent:
+        label: "Chance Percent"
+        description: "Chance in percent to summon silverfish when the zombie dies."
+      min-count:
+        label: "Minimum Count"
+        description: "Minimum silverfish spawned on death."
+      max-count:
+        label: "Maximum Count"
+        description: "Maximum silverfish spawned on death."
+      debuff.min-duration-seconds:
+        label: "Debuff Min Duration"
+        description: "Minimum debuff duration in seconds."
+      debuff.max-duration-seconds:
+        label: "Debuff Max Duration"
+        description: "Maximum debuff duration in seconds."
+      debuff.effects:
+        label: "Debuff Effects"
+        description: "Effects applied on hit as POTION_EFFECT_NAME:AMPLIFIER pairs."
+
+config-menu:
+  options:
+    disabled-worlds:
+      label: "Disabled Worlds"
+      description: "Worlds where all AdvancedZombie abilities are disabled."
+    update-check:
+      label: "Update Check"
+      description: "Metadata flag for update checking."
+    debug:
+      label: "Debug Logging"
+      description: "Enable extra debug logging."
+    performance.max-nodes:
+      label: "Max Nodes"
+      description: "Maximum A* nodes expanded per path calculation."
+    performance.plans-per-tick:
+      label: "Plans Per Tick"
+      description: "Maximum path calculations started per server tick across all zombies."
+    performance.replan-ticks:
+      label: "Replan Ticks"
+      description: "Base delay in ticks before a zombie plans again."
+    performance.replan-jitter-ticks:
+      label: "Replan Jitter Ticks"
+      description: "Random extra delay in ticks added to replan ticks."
+    performance.post-action-replan-ticks:
+      label: "Post Action Replan Ticks"
+      description: "Delay in ticks before replanning after finishing a break action."
+    performance.walk-timeout-ticks:
+      label: "Walk Timeout Ticks"
+      description: "Maximum ticks to walk to the next break position before cancelling."
+    performance.target-search-interval-ticks:
+      label: "Target Search Interval Ticks"
+      description: "Ticks between searches for a new player target."
+    gui.input-timeout-seconds:
+      label: "Chat Input Timeout Seconds"
+      description: "Seconds to wait for chat input before cancelling."
+
+profile-menu:
+  options:
+    abilities:
+      label: "Abilities"
+      description: "Comma-separated ability ids granted by this profile."
+    spawn-chance:
+      label: "Spawn Chance"
+      description: "Chance in percent for a naturally spawned zombie to receive this profile."
+    tool:
+      label: "Main Hand Tool"
+      description: "Optional item material given to zombies with this profile; empty for none."
+
+gui:
+  main:
+    title: "&8AdvancedZombie"
+  feature:
+    title: "&8Feature: {feature}"
+  general:
+    title: "&8General Config"
+  profiles:
+    title: "&8Profiles"
+  profile:
+    title: "&8Profile: {profile}"
+  buttons:
+    prev: "&aPrevious Page"
+    next: "&aNext Page"
+    back: "&eBack"
+    close: "&cClose"
+    general: "&bGeneral Config"
+    profiles: "&dProfiles"
+    page: "&fPage {page}/{pages}"
+  item:
+    status-on: "&7Status: &aEnabled"
+    status-off: "&7Status: &cDisabled"
+    click-toggle: "&eClick to toggle"
+    click-edit: "&eClick to edit"
+    click-open: "&eClick to open"
+    current-value: "&7Current: &f{value}"
+    type: "&7Type: &f{type}"
+    range: "&7Range: &f{min} &7to &f{max}"
+    description: "&7{description}"
+    locked: "&cBeing edited by another admin"
+  option-type:
+    boolean: "Boolean"
+    integer: "Integer"
+    double: "Number"
+    string: "Text"
+    string-list: "List"
+    string-map: "Key:Value Map"
+  feature-icon:
+    lore-enabled: "&7Status: &aEnabled"
+    lore-disabled: "&7Status: &cDisabled"
+    lore-open: "&eClick to manage"
+  profile-icon:
+    lore-chance: "&7Spawn chance: &f{value}%"
+    lore-abilities: "&7Abilities: &f{value}"
+    lore-tool: "&7Tool: &f{value}"
+  value:
+    none: "&8(none)"
+    list-separator: "&7, &f"
+    map-entry: "&f{key}&7: &f{value}"
+  editor:
+    prompt: "{prefix}&eEnter a new value for &f{option}&e in chat. Type &fcancel &eto abort."
+    prompt-list: "{prefix}&eEnter comma-separated values for &f{option}&e. Type &fcancel &eto abort."
+    prompt-map: "{prefix}&eEnter comma-separated KEY:VALUE pairs for &f{option}&e. Type &fcancel &eto abort."
+    cancelled: "{prefix}&eInput cancelled."
+    timeout: "{prefix}&cInput timed out."
+    out-of-range: "{prefix}&cValue '{value}' must be between {min} and {max}."
+    invalid: "{prefix}&cInvalid value '{value}': {error}"
+    saved: "{prefix}&aChanges saved and configuration reloaded."
+    save-failed: "{prefix}&cCould not save changes: {error}"
+    locked: "{prefix}&cThis file is being edited by another admin."
+    edit-no-permission: "{prefix}&cYou do not have permission to edit configuration values."
+    validate-failed: "{prefix}&cConfiguration is invalid: {error}"
