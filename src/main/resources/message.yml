@@ -143,6 +143,21 @@ feature:
       debuff.effects:
         label: "Debuff Effects"
         description: "Effects applied on hit as POTION_EFFECT_NAME:AMPLIFIER pairs."
+      parasite.chance-percent:
+        label: "Parasite Chance Percent"
+        description: "Chance in percent that a summoned silverfish dies after parasitizing a player."
+      parasite.min-duration-seconds:
+        label: "Parasite Min Duration"
+        description: "Minimum parasite debuff duration in seconds."
+      parasite.max-duration-seconds:
+        label: "Parasite Max Duration"
+        description: "Maximum parasite debuff duration in seconds."
+      parasite.infested-amplifier:
+        label: "Infested Amplifier"
+        description: "Amplifier for the Infested (parasite) effect."
+      parasite.weakness-amplifier:
+        label: "Weakness Amplifier"
+        description: "Amplifier for the Weakness effect."
 
 config-menu:
   options:
