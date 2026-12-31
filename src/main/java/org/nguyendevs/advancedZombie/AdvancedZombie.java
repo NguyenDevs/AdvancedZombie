@@ -12,6 +12,7 @@ import org.nguyendevs.advancedZombie.ability.ArmorPiercingAbility;
 import org.nguyendevs.advancedZombie.ability.BreakBlockAbility;
 import org.nguyendevs.advancedZombie.ability.ForceOfUndeadAbility;
 import org.nguyendevs.advancedZombie.ability.MobCriticalStrikesAbility;
+import org.nguyendevs.advancedZombie.ability.SilverfishSummonAbility;
 import org.nguyendevs.advancedZombie.ability.TankyMonstersAbility;
 import org.nguyendevs.advancedZombie.ability.UndeadRageAbility;
 import org.nguyendevs.advancedZombie.ability.WalkAbility;
@@ -62,7 +63,8 @@ public final class AdvancedZombie extends JavaPlugin {
                 new ForceOfUndeadAbility(),
                 new MobCriticalStrikesAbility(),
                 new TankyMonstersAbility(),
-                new ArmorPiercingAbility()
+                new ArmorPiercingAbility(),
+                new SilverfishSummonAbility()
         ));
         ProtectionHook protection = createProtection();
 
