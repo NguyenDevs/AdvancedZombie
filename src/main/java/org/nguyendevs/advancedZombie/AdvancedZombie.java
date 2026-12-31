@@ -8,6 +8,7 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.nguyendevs.advancedZombie.ability.AbilityRegistry;
+import org.nguyendevs.advancedZombie.ability.ArmorPiercingAbility;
 import org.nguyendevs.advancedZombie.ability.BreakBlockAbility;
 import org.nguyendevs.advancedZombie.ability.ForceOfUndeadAbility;
 import org.nguyendevs.advancedZombie.ability.MobCriticalStrikesAbility;
@@ -60,7 +61,8 @@ public final class AdvancedZombie extends JavaPlugin {
                 new UndeadRageAbility(),
                 new ForceOfUndeadAbility(),
                 new MobCriticalStrikesAbility(),
-                new TankyMonstersAbility()
+                new TankyMonstersAbility(),
+                new ArmorPiercingAbility()
         ));
         ProtectionHook protection = createProtection();
 
