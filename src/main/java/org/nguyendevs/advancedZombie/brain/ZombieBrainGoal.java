@@ -86,11 +86,6 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             nextPlanTick = now + global.replanTicks();
             return false;
         }
-        double shareRadius = config.breakBlock().digShareRadius();
-        if (shareRadius > 0.0 && manager.hasNearbyDigger(zombie, target.getUniqueId(), shareRadius)) {
-            nextPlanTick = now + Math.max(5, global.replanTicks() / 2);
-            return false;
-        }
         if (!manager.planningGate().tryAcquire(now, global.plansPerTick())) {
             return false;
         }
@@ -111,6 +106,12 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         List<MovementRule> walkRules = manager.abilities().baseMovementRules(abilityContext);
         PathResult walkResult = planner.plan(view, start, goal, walkRules, global.maxNodes());
         if (walkResult.path().isPresent()) {
+            manager.clearFollower(zombie);
+            return false;
+        }
+        double shareRadius = config.breakBlock().digShareRadius();
+        if (shareRadius > 0.0 && manager.findDiggerLeader(zombie, target.getUniqueId(), shareRadius) != null) {
+            nextPlanTick = now + Math.max(5, global.replanTicks() / 2);
             return false;
         }
         List<MovementRule> rules = manager.abilities().movementRules(abilityContext);
@@ -125,6 +126,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             this.actionStepIndex = 0;
             this.stand = start;
             this.pendingActions = new ArrayDeque<>(fallback);
+            manager.clearFollower(zombie);
             this.targetId = target.getUniqueId();
             this.memory = targetId;
             return true;
@@ -139,6 +141,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         if (steps.isEmpty()) {
             return false;
         }
+        manager.clearFollower(zombie);
         this.actionSteps = steps;
         this.actionStepIndex = 0;
         PathStep first = steps.get(0);

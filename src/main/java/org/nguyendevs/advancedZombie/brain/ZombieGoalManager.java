@@ -28,6 +28,7 @@ public final class ZombieGoalManager {
     private final PathPlanner planner;
     private final PlanningGate planningGate;
     private final Map<UUID, ZombieBrainGoal> goals = new HashMap<>();
+    private final Map<UUID, UUID> followerLeaders = new HashMap<>();
     private ConfigBundle config;
 
     public ZombieGoalManager(
@@ -80,8 +81,23 @@ public final class ZombieGoalManager {
         return new AbilityContext(services(), zombie);
     }
 
-    public boolean hasNearbyDigger(Zombie zombie, java.util.UUID targetId, double radius) {
+    public UUID findDiggerLeader(Zombie zombie, UUID targetId, double radius) {
+        UUID selfId = zombie.getUniqueId();
+        UUID assigned = followerLeaders.get(selfId);
+        if (assigned != null) {
+            ZombieBrainGoal assignedGoal = goals.get(assigned);
+            if (assignedGoal != null && assignedGoal.isDigging()
+                    && targetId.equals(assignedGoal.targetId())) {
+                Zombie leader = assignedGoal.zombie();
+                if (leader.isValid() && leader.getWorld().equals(zombie.getWorld())) {
+                    return assigned;
+                }
+            }
+            followerLeaders.remove(selfId);
+        }
         double radiusSq = radius * radius;
+        ZombieBrainGoal best = null;
+        double bestDistance = Double.MAX_VALUE;
         for (ZombieBrainGoal goal : goals.values()) {
             if (goal.zombie() == zombie || !goal.isDigging()) {
                 continue;
@@ -93,11 +109,22 @@ public final class ZombieGoalManager {
             if (!other.isValid() || !other.getWorld().equals(zombie.getWorld())) {
                 continue;
             }
-            if (other.getLocation().distanceSquared(zombie.getLocation()) <= radiusSq) {
-                return true;
+            double distance = other.getLocation().distanceSquared(zombie.getLocation());
+            if (distance <= radiusSq && distance < bestDistance) {
+                bestDistance = distance;
+                best = goal;
             }
         }
-        return false;
+        if (best == null) {
+            return null;
+        }
+        UUID leaderId = best.zombie().getUniqueId();
+        followerLeaders.put(selfId, leaderId);
+        return leaderId;
+    }
+
+    public void clearFollower(Zombie zombie) {
+        followerLeaders.remove(zombie.getUniqueId());
     }
 
     public boolean isActiveZombie(Zombie zombie) {
@@ -164,6 +191,9 @@ public final class ZombieGoalManager {
         if (goal != null) {
             goal.forceCancel();
         }
+        UUID removedId = zombie.getUniqueId();
+        followerLeaders.remove(removedId);
+        followerLeaders.entrySet().removeIf(entry -> entry.getValue().equals(removedId));
         abilities.clear(new AbilityContext(services(), zombie));
         if (zombie.isValid() && Bukkit.getMobGoals().hasGoal(zombie, key)) {
             Bukkit.getMobGoals().removeGoal(zombie, key);
@@ -185,6 +215,7 @@ public final class ZombieGoalManager {
             }
         }
         goals.clear();
+        followerLeaders.clear();
         this.config = newConfig;
         for (Zombie zombie : tracked) {
             if (zombie.isValid()) {
@@ -196,6 +227,7 @@ public final class ZombieGoalManager {
     public void shutdown() {
         List<ZombieBrainGoal> snapshot = new ArrayList<>(goals.values());
         goals.clear();
+        followerLeaders.clear();
         for (ZombieBrainGoal goal : snapshot) {
             Zombie zombie = goal.zombie();
             goal.forceCancel();
