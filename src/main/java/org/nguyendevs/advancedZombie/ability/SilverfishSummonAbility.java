@@ -4,7 +4,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Silverfish;
 import org.bukkit.entity.Zombie;
@@ -16,14 +15,11 @@ import org.bukkit.potion.PotionEffectType;
 import org.nguyendevs.advancedZombie.combat.SilverfishMath;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.SilverfishSummonConfig;
-import org.nguyendevs.advancedZombie.gui.schema.ConfigValidators;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
-import org.nguyendevs.advancedZombie.gui.schema.MapValueType;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
 import org.nguyendevs.advancedZombie.sound.SoundEffect;
 
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class SilverfishSummonAbility implements Ability, Ability.Death, Ability.MinionAttack {
@@ -54,17 +50,7 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
                         OptionSchema.integer("max-count",
                                 p + "max-count.label", p + "max-count.description",
                                 Material.SILVERFISH_SPAWN_EGG, 0, Integer.MAX_VALUE),
-                        OptionSchema.decimal("debuff.min-duration-seconds",
-                                p + "debuff.min-duration-seconds.label",
-                                p + "debuff.min-duration-seconds.description",
-                                Material.CLOCK, 0.05, 3600),
-                        OptionSchema.decimal("debuff.max-duration-seconds",
-                                p + "debuff.max-duration-seconds.label",
-                                p + "debuff.max-duration-seconds.description",
-                                Material.CLOCK, 0.05, 3600),
-                        OptionSchema.stringMap("debuff.effects",
-                                p + "debuff.effects.label", p + "debuff.effects.description",
-                                Material.SPIDER_EYE, MapValueType.INTEGER, ConfigValidators::debuffEffectsMap),
+
                         OptionSchema.decimal("parasite.chance-percent",
                                 p + "parasite.chance-percent.label", p + "parasite.chance-percent.description",
                                 Material.SCULK_CATALYST, 0, 100),
@@ -129,42 +115,32 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
                 services.key(SUMMONED_SILVERFISH_KEY), PersistentDataType.BYTE)) {
             return;
         }
-        if (!(event.getEntity() instanceof LivingEntity victim)) {
+        if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        if (!services.config().global().isWorldEnabled(victim.getWorld().getName())) {
+        if (!services.config().global().isWorldEnabled(player.getWorld().getName())) {
             return;
         }
-        int ticks = SilverfishMath.debuffTicks(
-                config.minDebuffDurationSeconds(),
-                config.maxDebuffDurationSeconds(),
+        if (ThreadLocalRandom.current().nextDouble() * 100.0 >= config.parasiteChancePercent()) {
+            return;
+        }
+        int parasiteTicks = SilverfishMath.debuffTicks(
+                config.parasiteMinDurationSeconds(),
+                config.parasiteMaxDurationSeconds(),
                 ThreadLocalRandom.current().nextDouble()
         );
-        for (Map.Entry<PotionEffectType, Integer> entry : config.debuffEffects().entrySet()) {
-            victim.addPotionEffect(new PotionEffect(entry.getKey(), ticks, entry.getValue()));
-        }
-        Location location = victim.getLocation().add(0.0, victim.getHeight() * 0.55, 0.0);
-        victim.getWorld().spawnParticle(Particle.SCULK_SOUL, location, 12, 0.3, 0.4, 0.3, 0.05);
-        SoundEffect.SILVERFISH_DEBUFF.play(location);
-        if (victim instanceof Player player
-                && ThreadLocalRandom.current().nextDouble() * 100.0 < config.parasiteChancePercent()) {
-            int parasiteTicks = SilverfishMath.debuffTicks(
-                    config.parasiteMinDurationSeconds(),
-                    config.parasiteMaxDurationSeconds(),
-                    ThreadLocalRandom.current().nextDouble()
-            );
-            player.addPotionEffect(new PotionEffect(
-                    PotionEffectType.INFESTED, parasiteTicks, config.parasiteInfestedAmplifier()));
-            player.addPotionEffect(new PotionEffect(
-                    PotionEffectType.WEAKNESS, parasiteTicks, config.parasiteWeaknessAmplifier()));
-            player.getWorld().spawnParticle(
-                    Particle.SCULK_SOUL, location, 18, 0.35, 0.45, 0.35, 0.05);
-            player.getWorld().spawnParticle(
-                    Particle.DAMAGE_INDICATOR, location, 6, 0.25, 0.25, 0.25, 0.05);
-            SoundEffect.SILVERFISH_PARASITE.play(location);
-            if (silverfish.isValid()) {
-                silverfish.setHealth(0.0);
-            }
+        player.addPotionEffect(new PotionEffect(
+                PotionEffectType.INFESTED, parasiteTicks, config.parasiteInfestedAmplifier()));
+        player.addPotionEffect(new PotionEffect(
+                PotionEffectType.WEAKNESS, parasiteTicks, config.parasiteWeaknessAmplifier()));
+        Location location = player.getLocation().add(0.0, player.getHeight() * 0.55, 0.0);
+        player.getWorld().spawnParticle(
+                Particle.SCULK_SOUL, location, 18, 0.35, 0.45, 0.35, 0.05);
+        player.getWorld().spawnParticle(
+                Particle.DAMAGE_INDICATOR, location, 6, 0.25, 0.25, 0.25, 0.05);
+        SoundEffect.SILVERFISH_PARASITE.play(location);
+        if (silverfish.isValid()) {
+            silverfish.setHealth(0.0);
         }
     }
 }

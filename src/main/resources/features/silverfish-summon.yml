@@ -7,17 +7,6 @@ min-count: 2
 # Maximum silverfish spawned on death.
 max-count: 4
 
-# Debuff applied when a summoned silverfish attacks.
-debuff:
-  # Minimum debuff duration in seconds.
-  min-duration-seconds: 3.0
-  # Maximum debuff duration in seconds (random between min and max).
-  max-duration-seconds: 8.0
-  # Effects applied to the victim: POTION_EFFECT_NAME: amplifier.
-  effects:
-    SLOWNESS: 0
-    WEAKNESS: 0
-
 # Parasite trigger when a summoned silverfish hits a player.
 parasite:
   # Chance in percent that the silverfish dies after parasitizing the player.

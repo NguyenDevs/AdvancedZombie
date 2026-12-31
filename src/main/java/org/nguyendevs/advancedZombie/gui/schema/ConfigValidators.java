@@ -78,25 +78,6 @@ public final class ConfigValidators {
         return null;
     }
 
-    public static String debuffEffectsMap(Object value) {
-        Map<?, ?> map = (Map<?, ?>) value;
-        for (Map.Entry<?, ?> entry : map.entrySet()) {
-            String name = String.valueOf(entry.getKey()).trim().toUpperCase(Locale.ROOT);
-            if (PotionEffectType.getByName(name) == null) {
-                return "validation.unknown-effect";
-            }
-            try {
-                int amplifier = Integer.parseInt(String.valueOf(entry.getValue()));
-                if (amplifier < 0 || amplifier > 255) {
-                    return "validation.amplifier-range";
-                }
-            } catch (NumberFormatException exception) {
-                return "validation.integer";
-            }
-        }
-        return null;
-    }
-
     public static String abilityList(Object value) {
         List<?> list = (List<?>) value;
         java.util.Set<String> seen = new java.util.HashSet<>();

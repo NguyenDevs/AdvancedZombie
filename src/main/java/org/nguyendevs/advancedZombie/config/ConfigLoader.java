@@ -164,30 +164,6 @@ public final class ConfigLoader {
         if (maxCount < minCount) {
             throw new ConfigException("max-count: must be >= min-count (" + minCount + "), got " + maxCount);
         }
-        ConfigurationSection debuff = requireSection(config, "debuff", "debuff");
-        double minDuration = positiveDouble(debuff, "min-duration-seconds", "debuff.min-duration-seconds");
-        double maxDuration = positiveDouble(debuff, "max-duration-seconds", "debuff.max-duration-seconds");
-        if (maxDuration < minDuration) {
-            throw new ConfigException("debuff.max-duration-seconds: must be >= debuff.min-duration-seconds ("
-                    + minDuration + "), got " + maxDuration);
-        }
-        ConfigurationSection effectsSection = requireSection(debuff, "effects", "debuff.effects");
-        Map<PotionEffectType, Integer> effects = new LinkedHashMap<>();
-        for (String key : effectsSection.getKeys(false)) {
-            String path = "debuff.effects." + key;
-            PotionEffectType type = PotionEffectType.getByName(key.toUpperCase(Locale.ROOT));
-            if (type == null) {
-                throw new ConfigException(path + ": unknown potion effect '" + key + "'");
-            }
-            if (effects.containsKey(type)) {
-                throw new ConfigException(path + ": duplicate potion effect '" + key + "'");
-            }
-            int amplifier = nonNegativeInt(effectsSection, key, path);
-            if (amplifier > 255) {
-                throw new ConfigException(path + ": amplifier must be <= 255, got " + amplifier);
-            }
-            effects.put(type, amplifier);
-        }
         ConfigurationSection parasite = requireSection(config, "parasite", "parasite");
         double parasiteChance = percent(parasite, "chance-percent", "parasite.chance-percent");
         double parasiteMinDuration = positiveDouble(parasite, "min-duration-seconds", "parasite.min-duration-seconds");
@@ -206,9 +182,6 @@ public final class ConfigLoader {
                 chance,
                 minCount,
                 maxCount,
-                minDuration,
-                maxDuration,
-                effects,
                 parasiteChance,
                 parasiteMinDuration,
                 parasiteMaxDuration,
