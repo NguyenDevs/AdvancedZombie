@@ -35,7 +35,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class ZombieBrainGoal implements Goal<Zombie> {
 
-    private static final double WALK_ARRIVE_SQ = 2.25;
+    private static final double WALK_ARRIVE_SQ = 0.64;
     private static final double PUSHED_AWAY_SQ = 4.0;
 
     private final ZombieGoalManager manager;
@@ -299,8 +299,8 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
                 pendingActions = null;
                 stand = null;
                 nextPlanTick = now + global.postActionReplanTicks();
-                if (zombie.isValid()) {
-                    zombie.getPathfinder().stopPathfinding();
+                if (zombie.isValid() && target != null) {
+                    zombie.getPathfinder().moveTo(target, 1.0);
                 }
                 return;
             }
@@ -312,7 +312,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
                 }
                 if (now >= nextMoveTick || !zombie.getPathfinder().hasPath()) {
                     zombie.getPathfinder().moveTo(standCenter, 1.0);
-                    nextMoveTick = now + 10;
+                    nextMoveTick = now + 5;
                 }
                 return;
             }
