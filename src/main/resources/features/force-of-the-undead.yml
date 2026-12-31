@@ -1,4 +1,4 @@
-# Enable the ability for zombies with this profile.
+# Enable the ability for all active zombies.
 enabled: true
 # Fixed attack damage bonus percent applied by a keyed attribute modifier.
 damage-bonus-percent: 20.0

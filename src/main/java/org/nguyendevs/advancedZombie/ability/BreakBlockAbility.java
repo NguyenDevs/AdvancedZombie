@@ -23,11 +23,31 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
-public final class BreakBlockAbility implements Ability, Ability.Movement {
+public final class BreakBlockAbility implements Ability, Ability.Movement, Ability.Spawn {
 
     @Override
     public String id() {
         return FeatureIds.BREAK_BLOCK;
+    }
+
+    @Override
+    public void onSpawn(AbilityContext context) {
+        BreakBlockConfig config = context.config().breakBlock();
+        if (!config.enabled() || context.zombie().getEquipment() == null) {
+            return;
+        }
+        ItemStack hand = context.zombie().getEquipment().getItemInMainHand();
+        if (hand != null && config.toolProfile(hand.getType()) != null) {
+            return;
+        }
+        Material material = config.toolProfile(Material.IRON_PICKAXE) != null
+                ? Material.IRON_PICKAXE
+                : config.toolMaterials().stream().findFirst().orElse(null);
+        if (material == null) {
+            return;
+        }
+        context.zombie().getEquipment().setItemInMainHand(new ItemStack(material));
+        context.zombie().getEquipment().setItemInMainHandDropChance(0.0f);
     }
 
     @Override

@@ -71,7 +71,6 @@ public final class ConfigManager {
                 migrateLegacy(legacyConfig, existing, knownWorlds);
             }
         }
-
         for (String path : allConfigPaths()) {
             saveResourceIfMissing(path);
         }
@@ -138,8 +137,7 @@ public final class ConfigManager {
                 parse(configs, "features/mob-critical-strikes.yml", ConfigLoader::loadMobCriticalStrikes),
                 parse(configs, "features/tanky-monsters.yml", ConfigLoader::loadTankyMonsters),
                 parse(configs, "features/armor-piercing.yml", ConfigLoader::loadArmorPiercing),
-                parse(configs, "features/silverfish-summon.yml", ConfigLoader::loadSilverfishSummon),
-                parse(configs, "profiles.yml", ConfigLoader::loadProfiles)
+                parse(configs, "features/silverfish-summon.yml", ConfigLoader::loadSilverfishSummon)
         );
 
         for (Map.Entry<String, YamlConfiguration> entry : changed.entrySet()) {
@@ -164,7 +162,6 @@ public final class ConfigManager {
     private static List<String> allConfigPaths() {
         List<String> paths = new ArrayList<>();
         paths.add("config.yml");
-        paths.add("profiles.yml");
         for (String featureId : FeatureIds.ALL) {
             paths.add("features/" + featureId + ".yml");
         }

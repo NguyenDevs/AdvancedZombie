@@ -1,4 +1,4 @@
-# Enable the ability for zombies with this profile.
+# Enable the ability for all active zombies.
 enabled: true
 # Chance in percent to trigger armor piercing.
 chance-percent: 25.0

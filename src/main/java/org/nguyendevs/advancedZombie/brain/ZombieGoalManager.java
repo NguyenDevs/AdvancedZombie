@@ -2,12 +2,9 @@ package org.nguyendevs.advancedZombie.brain;
 
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Zombie;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.persistence.PersistentDataType;
 import org.nguyendevs.advancedZombie.AdvancedZombie;
 import org.nguyendevs.advancedZombie.ability.AbilityContext;
 import org.nguyendevs.advancedZombie.ability.AbilityRegistry;
@@ -15,21 +12,17 @@ import org.nguyendevs.advancedZombie.ability.AbilityServices;
 import org.nguyendevs.advancedZombie.config.ConfigBundle;
 import org.nguyendevs.advancedZombie.path.PathPlanner;
 import org.nguyendevs.advancedZombie.protection.ProtectionHook;
-import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 public final class ZombieGoalManager {
 
     private final AdvancedZombie plugin;
     private final GoalKey<Zombie> key;
-    private final NamespacedKey profileKey;
-    private final NamespacedKey legacyMarkKey;
     private final AbilityRegistry abilities;
     private final ProtectionHook protection;
     private final PathPlanner planner;
@@ -48,8 +41,6 @@ public final class ZombieGoalManager {
     ) {
         this.plugin = plugin;
         this.key = key;
-        this.profileKey = new NamespacedKey(plugin, "profile");
-        this.legacyMarkKey = new NamespacedKey(plugin, "enabled");
         this.config = config;
         this.abilities = abilities;
         this.protection = protection;
@@ -77,10 +68,6 @@ public final class ZombieGoalManager {
         return planningGate;
     }
 
-    public NamespacedKey profileKey() {
-        return profileKey;
-    }
-
     public AbilityServices services() {
         return services(config);
     }
@@ -89,53 +76,20 @@ public final class ZombieGoalManager {
         return new AbilityServices(plugin, bundle, protection, Bukkit::getCurrentTick);
     }
 
-    public AbilityContext context(Zombie zombie, ZombieProfile profile) {
-        return new AbilityContext(services(), zombie, profile);
+    public AbilityContext context(Zombie zombie) {
+        return new AbilityContext(services(), zombie);
     }
 
-    public Optional<ZombieProfile> storedProfile(Zombie zombie) {
-        String name = zombie.getPersistentDataContainer().get(profileKey, PersistentDataType.STRING);
-        if (name != null) {
-            Optional<ZombieProfile> profile = config.profiles().profile(name);
-            if (profile.isPresent()) {
-                return profile;
-            }
-        }
-        if (zombie.getPersistentDataContainer().has(legacyMarkKey, PersistentDataType.BYTE)) {
-            ZombieProfile defaultProfile = config.profiles().defaultProfile();
-            if (defaultProfile != null) {
-                zombie.getPersistentDataContainer().set(profileKey, PersistentDataType.STRING, defaultProfile.name());
-                return Optional.of(defaultProfile);
-            }
-        }
-        return Optional.empty();
-    }
-
-    public Optional<ZombieProfile> activeProfile(Zombie zombie) {
-        if (!zombie.isValid() || zombie.isDead()) {
-            return Optional.empty();
-        }
-        String worldName = zombie.getWorld().getName();
-        if (!config.global().isWorldEnabled(worldName)) {
-            return Optional.empty();
-        }
-        return storedProfile(zombie);
-    }
-
-    public void assignProfile(Zombie zombie, ZombieProfile profile) {
-        zombie.getPersistentDataContainer().set(profileKey, PersistentDataType.STRING, profile.name());
-        String toolName = profile.toolName();
-        if (toolName != null && zombie.getEquipment() != null) {
-            Material material = Material.matchMaterial(toolName);
-            if (material != null && material.isItem()) {
-                zombie.getEquipment().setItemInMainHand(new ItemStack(material));
-                zombie.getEquipment().setItemInMainHandDropChance(0.0f);
-            }
-        }
+    public boolean isActiveZombie(Zombie zombie) {
+        return zombie.isValid() && !zombie.isDead()
+                && config.global().isWorldEnabled(zombie.getWorld().getName());
     }
 
     public void start() {
         for (World world : Bukkit.getWorlds()) {
+            if (!config.global().isWorldEnabled(world.getName())) {
+                continue;
+            }
             for (Zombie zombie : world.getEntitiesByClass(Zombie.class)) {
                 attachIfCandidate(zombie);
             }
@@ -143,17 +97,13 @@ public final class ZombieGoalManager {
     }
 
     public void attachIfCandidate(Zombie zombie) {
-        if (activeProfile(zombie).isPresent()) {
+        if (isActiveZombie(zombie)) {
             attach(zombie);
         }
     }
 
     public void attach(Zombie zombie) {
-        if (!zombie.isValid()) {
-            return;
-        }
-        Optional<ZombieProfile> profile = activeProfile(zombie);
-        if (profile.isEmpty()) {
+        if (!isActiveZombie(zombie)) {
             return;
         }
         UUID id = zombie.getUniqueId();
@@ -167,7 +117,7 @@ public final class ZombieGoalManager {
         ZombieBrainGoal goal = new ZombieBrainGoal(this, zombie, key);
         Bukkit.getMobGoals().addGoal(zombie, 1, goal);
         goals.put(id, goal);
-        abilities.fireSpawn(context(zombie, profile.get()));
+        abilities.fireSpawn(context(zombie));
     }
 
     public void forceCancel(Zombie zombie) {
@@ -178,8 +128,7 @@ public final class ZombieGoalManager {
     }
 
     public void clearAbilities(Zombie zombie) {
-        storedProfile(zombie).ifPresent(profile ->
-                abilities.clear(new AbilityContext(services(), zombie, profile)));
+        abilities.clear(new AbilityContext(services(), zombie));
     }
 
     public void forget(Zombie zombie) {
@@ -187,8 +136,7 @@ public final class ZombieGoalManager {
         if (goal != null) {
             goal.forceCancel();
         }
-        storedProfile(zombie).ifPresent(profile ->
-                abilities.clear(new AbilityContext(services(), zombie, profile)));
+        abilities.clear(new AbilityContext(services(), zombie));
         if (zombie.isValid() && Bukkit.getMobGoals().hasGoal(zombie, key)) {
             Bukkit.getMobGoals().removeGoal(zombie, key);
         }
@@ -201,8 +149,7 @@ public final class ZombieGoalManager {
             Zombie zombie = goal.zombie();
             tracked.add(zombie);
             if (zombie.isValid()) {
-                storedProfileWith(oldConfig, zombie).ifPresent(profile ->
-                        abilities.clear(new AbilityContext(services(oldConfig), zombie, profile)));
+                abilities.clear(new AbilityContext(services(oldConfig), zombie));
                 goal.forceCancel();
                 if (Bukkit.getMobGoals().hasGoal(zombie, key)) {
                     Bukkit.getMobGoals().removeGoal(zombie, key);
@@ -223,36 +170,14 @@ public final class ZombieGoalManager {
         goals.clear();
         for (ZombieBrainGoal goal : snapshot) {
             Zombie zombie = goal.zombie();
+            goal.forceCancel();
             if (zombie.isValid()) {
-                storedProfile(zombie).ifPresent(profile ->
-                        abilities.clear(new AbilityContext(services(), zombie, profile)));
-                goal.forceCancel();
+                abilities.clear(new AbilityContext(services(), zombie));
                 if (Bukkit.getMobGoals().hasGoal(zombie, key)) {
                     Bukkit.getMobGoals().removeGoal(zombie, key);
                 }
-            } else {
-                goal.forceCancel();
             }
         }
         abilities.shutdown();
     }
-
-    private Optional<ZombieProfile> storedProfileWith(ConfigBundle bundle, Zombie zombie) {
-        String name = zombie.getPersistentDataContainer().get(profileKey, PersistentDataType.STRING);
-        if (name != null) {
-            Optional<ZombieProfile> profile = bundle.profiles().profile(name);
-            if (profile.isPresent()) {
-                return profile;
-            }
-        }
-        if (zombie.getPersistentDataContainer().has(legacyMarkKey, PersistentDataType.BYTE)) {
-            ZombieProfile defaultProfile = bundle.profiles().defaultProfile();
-            if (defaultProfile != null) {
-                return Optional.of(defaultProfile);
-            }
-        }
-        return Optional.empty();
-    }
-
-
 }

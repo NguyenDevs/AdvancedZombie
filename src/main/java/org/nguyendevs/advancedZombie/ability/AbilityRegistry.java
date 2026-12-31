@@ -7,7 +7,6 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.path.MovementRule;
-import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +41,7 @@ public final class AbilityRegistry {
     public List<MovementRule> movementRules(AbilityContext context) {
         List<MovementRule> rules = new ArrayList<>();
         for (Ability ability : abilities) {
-            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Movement movement) {
+            if (ability instanceof Ability.Movement movement) {
                 rules.addAll(movement.movementRules(context));
             }
         }
@@ -51,7 +50,7 @@ public final class AbilityRegistry {
 
     public void fireSpawn(AbilityContext context) {
         for (Ability ability : abilities) {
-            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Spawn hook) {
+            if (ability instanceof Ability.Spawn hook) {
                 hook.onSpawn(context);
             }
         }
@@ -59,7 +58,7 @@ public final class AbilityRegistry {
 
     public void fireDamaged(AbilityContext context, EntityDamageEvent event) {
         for (Ability ability : abilities) {
-            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Damaged hook) {
+            if (ability instanceof Ability.Damaged hook) {
                 hook.onDamaged(context, event);
             }
         }
@@ -68,7 +67,7 @@ public final class AbilityRegistry {
     public void fireAttack(AbilityContext context, LivingEntity target, EntityDamageByEntityEvent event) {
         AttackContext attack = new AttackContext(context, target, event);
         for (Ability ability : abilities) {
-            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Attack hook) {
+            if (ability instanceof Ability.Attack hook) {
                 hook.onAttack(context, attack);
             }
         }
@@ -77,7 +76,7 @@ public final class AbilityRegistry {
 
     public void fireDeath(AbilityContext context, EntityDeathEvent event) {
         for (Ability ability : abilities) {
-            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Death hook) {
+            if (ability instanceof Ability.Death hook) {
                 hook.onDeath(context, event);
             }
         }
@@ -101,7 +100,7 @@ public final class AbilityRegistry {
 
     public void clear(AbilityContext context) {
         for (Ability ability : abilities) {
-            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Cleanup hook) {
+            if (ability instanceof Ability.Cleanup hook) {
                 hook.clear(context);
             }
         }
@@ -113,9 +112,5 @@ public final class AbilityRegistry {
                 hook.shutdown();
             }
         }
-    }
-
-    private static boolean isEnabledFor(Ability ability, ZombieProfile profile) {
-        return ability.isBase() || profile.hasAbility(ability.id());
     }
 }

@@ -13,7 +13,6 @@ import org.bukkit.entity.Zombie;
 import org.nguyendevs.advancedZombie.action.Action;
 import org.nguyendevs.advancedZombie.ability.AbilityContext;
 import org.nguyendevs.advancedZombie.config.ConfigBundle;
-import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.GlobalConfig;
 import org.nguyendevs.advancedZombie.path.MovementRule;
 import org.nguyendevs.advancedZombie.path.Path;
@@ -22,7 +21,6 @@ import org.nguyendevs.advancedZombie.path.PathResult;
 import org.nguyendevs.advancedZombie.path.PathStep;
 import org.nguyendevs.advancedZombie.path.Pos;
 import org.nguyendevs.advancedZombie.path.WorldView;
-import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -68,13 +66,11 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             return false;
         }
         ConfigBundle config = manager.config();
-        Optional<ZombieProfile> profileOpt = manager.activeProfile(zombie);
-        if (profileOpt.isEmpty() || !config.breakBlock().enabled()
-                || !profileOpt.get().hasAbility(FeatureIds.BREAK_BLOCK)) {
+        if (!manager.isActiveZombie(zombie) || !config.breakBlock().enabled()) {
             return false;
         }
         GlobalConfig global = config.global();
-        LivingEntity target = findTarget(config, profileOpt.get(), now);
+        LivingEntity target = findTarget(config, now);
         if (target == null) {
             nextPlanTick = now + global.replanTicks();
             return false;
@@ -87,14 +83,13 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
                 : 0;
         nextPlanTick = now + global.replanTicks() + jitter;
 
-        ZombieProfile profile = profileOpt.get();
         World world = zombie.getWorld();
         Location location = zombie.getLocation();
         Pos start = new Pos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
         Location targetLocation = target.getLocation();
         Pos goal = new Pos(targetLocation.getBlockX(), targetLocation.getBlockY(), targetLocation.getBlockZ());
 
-        AbilityContext abilityContext = manager.context(zombie, profile);
+        AbilityContext abilityContext = manager.context(zombie);
         List<MovementRule> rules = manager.abilities().movementRules(abilityContext);
         PathPlanner planner = manager.planner();
         WorldView view = new BukkitWorldView(world);
@@ -118,9 +113,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
     @Override
     public boolean shouldStayActive() {
         ConfigBundle config = manager.config();
-        Optional<ZombieProfile> profile = manager.activeProfile(zombie);
-        if (profile.isEmpty() || !config.breakBlock().enabled()
-                || !profile.get().hasAbility(FeatureIds.BREAK_BLOCK)) {
+        if (!manager.isActiveZombie(zombie) || !config.breakBlock().enabled()) {
             return false;
         }
         if (pendingActions == null && currentAction == null) {
@@ -147,9 +140,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         int now = Bukkit.getCurrentTick();
         ConfigBundle config = manager.config();
         GlobalConfig global = config.global();
-        Optional<ZombieProfile> profile = manager.activeProfile(zombie);
-        if (profile.isEmpty() || !config.breakBlock().enabled()
-                || !profile.get().hasAbility(FeatureIds.BREAK_BLOCK)
+        if (!manager.isActiveZombie(zombie) || !config.breakBlock().enabled()
                 || pendingActions == null || stand == null) {
             fail(global);
             return;
@@ -260,10 +251,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         }
     }
 
-    private LivingEntity findTarget(ConfigBundle config, ZombieProfile profile, int now) {
-        if (!profile.hasAbility(FeatureIds.BREAK_BLOCK)) {
-            return null;
-        }
+    private LivingEntity findTarget(ConfigBundle config, int now) {
         double max = config.breakBlock().maxTargetDistance();
         double maxSq = max * max;
         LivingEntity current = zombie.getTarget();

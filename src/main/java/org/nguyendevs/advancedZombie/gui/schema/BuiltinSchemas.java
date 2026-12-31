@@ -61,26 +61,4 @@ public final class BuiltinSchemas {
                 )
         );
     }
-
-    public static FeatureSchema profile() {
-        String prefix = "profile-menu.options.";
-        return new FeatureSchema(
-                "profile",
-                "gui.profile.title",
-                "gui.profile.title",
-                Material.PLAYER_HEAD,
-                false,
-                List.of(
-                        OptionSchema.stringList("abilities",
-                                prefix + "abilities.label", prefix + "abilities.description",
-                                Material.ENCHANTED_BOOK, ConfigValidators::abilityList),
-                        OptionSchema.decimal("spawn-chance",
-                                prefix + "spawn-chance.label", prefix + "spawn-chance.description",
-                                Material.EGG, 0, 100),
-                        OptionSchema.string("tool",
-                                prefix + "tool.label", prefix + "tool.description",
-                                Material.DIAMOND_PICKAXE, ConfigValidators::itemOrEmpty)
-                )
-        );
-    }
 }

@@ -1,7 +1,5 @@
 package org.nguyendevs.advancedZombie.config;
 
-import org.nguyendevs.advancedZombie.zombie.ProfilesConfig;
-
 public final class ConfigBundle {
 
     private final GlobalConfig global;
@@ -12,7 +10,6 @@ public final class ConfigBundle {
     private final TankyMonstersConfig tankyMonsters;
     private final ArmorPiercingConfig armorPiercing;
     private final SilverfishSummonConfig silverfishSummon;
-    private final ProfilesConfig profiles;
 
     ConfigBundle(
             GlobalConfig global,
@@ -22,8 +19,7 @@ public final class ConfigBundle {
             MobCriticalStrikesConfig mobCriticalStrikes,
             TankyMonstersConfig tankyMonsters,
             ArmorPiercingConfig armorPiercing,
-            SilverfishSummonConfig silverfishSummon,
-            ProfilesConfig profiles
+            SilverfishSummonConfig silverfishSummon
     ) {
         this.global = global;
         this.breakBlock = breakBlock;
@@ -33,7 +29,6 @@ public final class ConfigBundle {
         this.tankyMonsters = tankyMonsters;
         this.armorPiercing = armorPiercing;
         this.silverfishSummon = silverfishSummon;
-        this.profiles = profiles;
     }
 
     public GlobalConfig global() {
@@ -66,10 +61,6 @@ public final class ConfigBundle {
 
     public SilverfishSummonConfig silverfishSummon() {
         return silverfishSummon;
-    }
-
-    public ProfilesConfig profiles() {
-        return profiles;
     }
 
     public boolean featureEnabled(String featureId) {

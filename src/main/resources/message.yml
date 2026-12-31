@@ -177,18 +177,6 @@ config-menu:
       label: "Chat Input Timeout Seconds"
       description: "Seconds to wait for chat input before cancelling."
 
-profile-menu:
-  options:
-    abilities:
-      label: "Abilities"
-      description: "Comma-separated ability ids granted by this profile."
-    spawn-chance:
-      label: "Spawn Chance"
-      description: "Chance in percent for a naturally spawned zombie to receive this profile."
-    tool:
-      label: "Main Hand Tool"
-      description: "Optional item material given to zombies with this profile; empty for none."
-
 gui:
   main:
     title: "&8AdvancedZombie"
@@ -196,17 +184,12 @@ gui:
     title: "&8Feature: {feature}"
   general:
     title: "&8General Config"
-  profiles:
-    title: "&8Profiles"
-  profile:
-    title: "&8Profile: {profile}"
   buttons:
     prev: "&aPrevious Page"
     next: "&aNext Page"
     back: "&eBack"
     close: "&cClose"
     general: "&bGeneral Config"
-    profiles: "&dProfiles"
     page: "&fPage {page}/{pages}"
   item:
     status-on: "&7Status: &aEnabled"
@@ -232,12 +215,6 @@ gui:
     lore-enabled: "&7Status: &aEnabled"
     lore-disabled: "&7Status: &cDisabled"
     lore-open: "&eClick to manage"
-  profile-icon:
-    name: "&f{profile}"
-    lore-chance: "&7Spawn chance: &f{value}%"
-    lore-abilities: "&7Abilities: &f{value}"
-    lore-tool: "&7Tool: &f{value}"
-    continuation: "&7  {value}"
   value:
     none: "(none)"
     list-separator: "&7, &f"

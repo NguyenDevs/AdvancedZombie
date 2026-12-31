@@ -1,4 +1,4 @@
-# Enable the ability for zombies with this profile.
+# Enable the ability for all active zombies.
 enabled: true
 # Rage duration in seconds after the zombie is attacked.
 duration-seconds: 5.0

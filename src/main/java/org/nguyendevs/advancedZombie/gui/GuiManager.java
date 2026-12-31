@@ -32,7 +32,6 @@ import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
 import org.nguyendevs.advancedZombie.gui.schema.OptionType;
 import org.nguyendevs.advancedZombie.sound.SoundEffect;
-import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,16 +48,9 @@ import java.util.function.Consumer;
 public final class GuiManager implements Listener {
 
     private static final int SIZE = 54;
-    private static final int CONTENT_SIZE = 45;
-    private static final int SLOT_PREV = 45;
-    private static final int SLOT_BACK = 47;
-    private static final int SLOT_PAGE = 49;
-    private static final int SLOT_CLOSE = 51;
-    private static final int SLOT_NEXT = 53;
 
     private final AdvancedZombie plugin;
     private final FeatureSchema globalSchema = BuiltinSchemas.globalConfig();
-    private final FeatureSchema profileSchema = BuiltinSchemas.profile();
     private final Map<UUID, GuiSession> sessions = new HashMap<>();
     private final Set<UUID> awaitingInput = ConcurrentHashMap.newKeySet();
     private BukkitTask tickerTask;
@@ -294,8 +286,6 @@ public final class GuiManager implements Listener {
                 String path = draft.path();
                 if (path.equals("config.yml")) {
                     ConfigLoader.loadGlobal(draft.yaml());
-                } else if (path.equals("profiles.yml")) {
-                    ConfigLoader.loadProfiles(draft.yaml());
                 } else if (path.startsWith("features/") && path.endsWith(".yml")) {
                     String id = path.substring("features/".length(), path.length() - ".yml".length());
                     ConfigLoader.validateFeature(id, draft.yaml());
@@ -541,79 +531,25 @@ public final class GuiManager implements Listener {
                 addOptionEntries(entries, session, draft, globalSchema.options(),
                         "", "config.yml", state, locked);
             }
-            case PROFILE_LIST -> {
-                DraftFile draft = getDraft(session, "profiles.yml");
-                ConfigurationSection profiles = draft.yaml().getConfigurationSection("profiles");
-                if (profiles != null) {
-                    for (String name : profiles.getKeys(false)) {
-                        String base = "profiles." + name;
-                        double chance = draft.getDouble(base + ".spawn-chance", 0.0);
-                        List<String> abilities = draft.getStringList(base + ".abilities");
-                        String tool = draft.getString(base + ".tool", "");
-                        String toolDisplay = tool == null || tool.isBlank()
-                                ? plugin.messageService().raw("gui.value.none") : tool;
-                        List<Component> profileLore = new ArrayList<>();
-                        profileLore.add(plugin.messageService().get("gui.profile-icon.lore-chance",
-                                "value", formatNumber(chance)));
-                        List<String> abilityLines = LoreWrap.wrap(
-                                abilities.isEmpty()
-                                        ? plugin.messageService().raw("gui.value.none")
-                                        : String.join(", ", abilities),
-                                34
-                        );
-                        for (int i = 0; i < abilityLines.size(); i++) {
-                            profileLore.add(plugin.messageService().get(
-                                    i == 0 ? "gui.profile-icon.lore-abilities"
-                                            : "gui.profile-icon.continuation",
-                                    "value", abilityLines.get(i)
-                            ));
-                        }
-                        List<String> toolLines = LoreWrap.wrap(toolDisplay, 34);
-                        for (int i = 0; i < toolLines.size(); i++) {
-                            profileLore.add(plugin.messageService().get(
-                                    i == 0 ? "gui.profile-icon.lore-tool"
-                                            : "gui.profile-icon.continuation",
-                                    "value", toolLines.get(i)
-                            ));
-                        }
-                        profileLore.add(plugin.messageService().get("gui.feature-icon.lore-open"));
-                        ItemStack item = icon(
-                                Material.PLAYER_HEAD,
-                                plugin.messageService().get("gui.profile-icon.name", "profile", name),
-                                profileLore
-                        );
-                        entries.add(new Entry(item, player -> {
-                            GuiSession s = sessions.get(player.getUniqueId());
-                            if (s == null) {
-                                return;
-                            }
-                            s.profileListPage = state.page;
-                            openMenu(s, new MenuState(MenuKind.PROFILE_DETAIL, 0, name),
-                                    SoundEffect.GUI_NAVIGATE);
-                        }));
-                    }
-                }
-            }
-            case PROFILE_DETAIL -> {
-                String name = state.target == null ? "" : state.target;
-                DraftFile draft = getDraft(session, "profiles.yml");
-                boolean locked = plugin.configLocks().isLockedByOther("profiles.yml", session.ownerId);
-                addOptionEntries(entries, session, draft, profileSchema.options(),
-                        "profiles." + name + ".", "profiles.yml", state, locked);
-            }
             default -> {
             }
         }
 
-        int totalPages = Math.max(1, (entries.size() + CONTENT_SIZE - 1) / CONTENT_SIZE);
+        GuiSlots layout = switch (state.kind) {
+            case MAIN -> GuiSlots.MAIN_FEATURES;
+            case FEATURE -> GuiSlots.forFeature(state.target);
+            case GENERAL -> GuiSlots.GENERAL_CONFIG;
+        };
+        int[] contentSlots = layout.slots();
+        int pageSize = contentSlots.length;
+        int totalPages = Math.max(1, (entries.size() + pageSize - 1) / pageSize);
         int page = Math.max(0, Math.min(state.page, totalPages - 1));
-        int start = page * CONTENT_SIZE;
-        int end = Math.min(entries.size(), start + CONTENT_SIZE);
+        int start = page * pageSize;
+        int end = Math.min(entries.size(), start + pageSize);
         List<Entry> pageEntries = entries.subList(start, end);
-        List<Integer> contentSlots = GuiLayout.slots(pageEntries.size());
         for (int i = 0; i < pageEntries.size(); i++) {
             Entry entry = pageEntries.get(i);
-            int slot = contentSlots.get(i);
+            int slot = contentSlots[i];
             inventory.setItem(slot, entry.item);
             if (entry.click != null) {
                 actions.put(slot, entry.click);
@@ -622,30 +558,30 @@ public final class GuiManager implements Listener {
 
         if (state.kind == MenuKind.MAIN) {
             if (page > 0) {
-                addButton(inventory, actions, SLOT_PREV, Material.ARROW, "gui.buttons.prev",
+                addButton(inventory, actions, GuiSlots.BUTTON_PREV.slot(), Material.ARROW, "gui.buttons.prev",
                         player -> navigate(player, state, page - 1));
             }
-            addButton(inventory, actions, SLOT_BACK, Material.COMPARATOR, "gui.buttons.general",
+            addButton(inventory, actions, GuiSlots.MAIN_GENERAL.slot(), Material.COMPARATOR, "gui.buttons.general",
                     player -> navigate(player, new MenuState(MenuKind.GENERAL, 0, null), SoundEffect.GUI_NAVIGATE));
             addPageInfo(inventory, page, totalPages);
-            addButton(inventory, actions, SLOT_CLOSE, Material.PLAYER_HEAD, "gui.buttons.profiles",
-                    player -> navigate(player, new MenuState(MenuKind.PROFILE_LIST, 0, null),
-                            SoundEffect.GUI_NAVIGATE));
+            addButton(inventory, actions, GuiSlots.MAIN_CLOSE.slot(), Material.BARRIER, "gui.buttons.close",
+                    Player::closeInventory);
             if (page < totalPages - 1) {
-                addButton(inventory, actions, SLOT_NEXT, Material.ARROW, "gui.buttons.next",
+                addButton(inventory, actions, GuiSlots.BUTTON_NEXT.slot(), Material.ARROW, "gui.buttons.next",
                         player -> navigate(player, state, page + 1));
             }
         } else {
             if (page > 0) {
-                addButton(inventory, actions, SLOT_PREV, Material.ARROW, "gui.buttons.prev",
+                addButton(inventory, actions, GuiSlots.BUTTON_PREV.slot(), Material.ARROW, "gui.buttons.prev",
                         player -> navigate(player, state, page - 1));
             }
-            addButton(inventory, actions, SLOT_BACK, Material.ARROW, "gui.buttons.back", player -> back(player, state));
+            addButton(inventory, actions, GuiSlots.BUTTON_BACK.slot(), Material.ARROW, "gui.buttons.back",
+                    player -> back(player, state));
             addPageInfo(inventory, page, totalPages);
-            addButton(inventory, actions, SLOT_CLOSE, Material.BARRIER, "gui.buttons.close",
+            addButton(inventory, actions, GuiSlots.BUTTON_CLOSE.slot(), Material.BARRIER, "gui.buttons.close",
                     Player::closeInventory);
             if (page < totalPages - 1) {
-                addButton(inventory, actions, SLOT_NEXT, Material.ARROW, "gui.buttons.next",
+                addButton(inventory, actions, GuiSlots.BUTTON_NEXT.slot(), Material.ARROW, "gui.buttons.next",
                         player -> navigate(player, state, page + 1));
             }
         }
@@ -713,7 +649,7 @@ public final class GuiManager implements Listener {
     }
 
     private void addPageInfo(Inventory inventory, int page, int totalPages) {
-        inventory.setItem(SLOT_PAGE, icon(
+        inventory.setItem(GuiSlots.BUTTON_PAGE.slot(), icon(
                 Material.PAPER,
                 plugin.messageService().get("gui.buttons.page",
                         "page", page + 1,
@@ -738,11 +674,7 @@ public final class GuiManager implements Listener {
         if (session == null) {
             return;
         }
-        MenuState previous = switch (state.kind) {
-            case PROFILE_DETAIL -> new MenuState(MenuKind.PROFILE_LIST, session.profileListPage, null);
-            case FEATURE, GENERAL, PROFILE_LIST -> new MenuState(MenuKind.MAIN, session.mainPage, null);
-            default -> new MenuState(MenuKind.MAIN, 0, null);
-        };
+        MenuState previous = new MenuState(MenuKind.MAIN, session.mainPage, null);
         openMenu(session, previous, SoundEffect.GUI_NAVIGATE);
     }
 
@@ -758,9 +690,6 @@ public final class GuiManager implements Listener {
                 yield plugin.messageService().get("gui.feature.title", "feature", label);
             }
             case GENERAL -> plugin.messageService().get("gui.general.title");
-            case PROFILE_LIST -> plugin.messageService().get("gui.profiles.title");
-            case PROFILE_DETAIL -> plugin.messageService().get("gui.profile.title",
-                    "profile", state.target == null ? "" : state.target);
         };
         return noItalic(title);
     }
@@ -876,9 +805,7 @@ public final class GuiManager implements Listener {
     private enum MenuKind {
         MAIN,
         FEATURE,
-        GENERAL,
-        PROFILE_LIST,
-        PROFILE_DETAIL
+        GENERAL
     }
 
     private record MenuState(MenuKind kind, int page, String target) {
@@ -926,7 +853,6 @@ public final class GuiManager implements Listener {
         private PendingInput pendingInput;
         private boolean internalTransition;
         private int mainPage;
-        private int profileListPage;
 
         private GuiSession(UUID playerId, String ownerId) {
             this.playerId = playerId;

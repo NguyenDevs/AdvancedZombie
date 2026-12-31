@@ -4,8 +4,6 @@ import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.potion.PotionEffectType;
-import org.nguyendevs.advancedZombie.zombie.ProfilesConfig;
-import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -13,7 +11,6 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -212,60 +209,6 @@ public final class ConfigLoader {
             case FeatureIds.SILVERFISH_SUMMON -> loadSilverfishSummon(config);
             default -> throw new ConfigException("unknown feature id '" + featureId + "'");
         }
-    }
-
-    public static ProfilesConfig loadProfiles(FileConfiguration config) {
-        ConfigurationSection profilesSection = requireSection(config, "profiles", "profiles");
-        Set<String> names = new LinkedHashSet<>(profilesSection.getKeys(false));
-        if (names.isEmpty()) {
-            throw new ConfigException("profiles: at least one profile is required");
-        }
-        List<ZombieProfile> profiles = new ArrayList<>();
-        double totalSpawnChance = 0.0;
-        for (String name : names) {
-            ConfigurationSection section = requireSection(profilesSection, name, "profiles." + name);
-            String basePath = "profiles." + name;
-            List<String> abilityNames = requireStringList(section, "abilities", basePath + ".abilities");
-            Set<String> abilities = new LinkedHashSet<>();
-            for (String rawAbility : abilityNames) {
-                String ability = rawAbility.trim();
-                if (ability.isEmpty()) {
-                    throw new ConfigException(basePath + ".abilities: ability id cannot be empty");
-                }
-                if (!FeatureIds.ALL_SET.contains(ability)) {
-                    throw new ConfigException(basePath + ".abilities: unknown ability '" + ability + "'");
-                }
-                if (!abilities.add(ability)) {
-                    throw new ConfigException(basePath + ".abilities: duplicate ability '" + ability + "'");
-                }
-            }
-            double spawnChance = percent(section, "spawn-chance", basePath + ".spawn-chance");
-            totalSpawnChance += spawnChance;
-            String toolName = null;
-            if (section.contains("tool")) {
-                Object rawTool = section.get("tool");
-                if (!(rawTool instanceof String toolString)) {
-                    throw new ConfigException(basePath + ".tool: expected a material name string, got "
-                            + describe(rawTool));
-                }
-                String trimmed = toolString.trim();
-                if (!trimmed.isEmpty()) {
-                    Material toolMaterial = Material.matchMaterial(trimmed.toUpperCase(Locale.ROOT));
-                    if (toolMaterial == null || !toolMaterial.isItem()) {
-                        throw new ConfigException(basePath + ".tool: unknown item material '" + toolString + "'");
-                    }
-                    toolName = toolMaterial.name();
-                }
-            }
-            profiles.add(new ZombieProfile(name, abilities, spawnChance, toolName));
-        }
-        if (!names.contains("default")) {
-            throw new ConfigException("profiles.default: missing required profile 'default'");
-        }
-        if (totalSpawnChance > 100.0 + 1.0E-9) {
-            throw new ConfigException("profiles: total spawn-chance must be <= 100, got " + totalSpawnChance);
-        }
-        return new ProfilesConfig(profiles);
     }
 
     private static ConfigurationSection requireSection(
