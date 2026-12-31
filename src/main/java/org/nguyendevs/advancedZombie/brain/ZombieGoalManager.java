@@ -196,10 +196,10 @@ public final class ZombieGoalManager {
 
     public void reloadConfig(ConfigBundle newConfig) {
         ConfigBundle oldConfig = this.config;
-        List<TrackedZombie> tracked = new ArrayList<>();
+        List<Zombie> tracked = new ArrayList<>();
         for (ZombieBrainGoal goal : new ArrayList<>(goals.values())) {
             Zombie zombie = goal.zombie();
-            tracked.add(new TrackedZombie(zombie, storedProfileWith(oldConfig, zombie)));
+            tracked.add(zombie);
             if (zombie.isValid()) {
                 storedProfileWith(oldConfig, zombie).ifPresent(profile ->
                         abilities.clear(new AbilityContext(services(oldConfig), zombie, profile)));
@@ -211,8 +211,7 @@ public final class ZombieGoalManager {
         }
         goals.clear();
         this.config = newConfig;
-        for (TrackedZombie entry : tracked) {
-            Zombie zombie = entry.zombie();
+        for (Zombie zombie : tracked) {
             if (zombie.isValid()) {
                 attachIfCandidate(zombie);
             }
@@ -255,6 +254,5 @@ public final class ZombieGoalManager {
         return Optional.empty();
     }
 
-    private record TrackedZombie(Zombie zombie, Optional<ZombieProfile> oldProfile) {
-    }
+
 }

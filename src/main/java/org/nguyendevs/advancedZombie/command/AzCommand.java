@@ -67,11 +67,18 @@ public final class AzCommand {
             return 0;
         }
         Location location = player.getLocation();
-        Zombie zombie = player.getWorld().spawn(location, Zombie.class);
-        plugin.goalManager().assignProfile(zombie, profile.get());
+        ZombieProfile zombieProfile = profile.get();
+        Zombie zombie = player.getWorld().spawn(
+                location,
+                Zombie.class,
+                org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM,
+                false,
+                spawned -> plugin.goalManager().assignProfile(spawned, zombieProfile)
+        );
+        plugin.goalManager().assignProfile(zombie, zombieProfile);
         plugin.goalManager().attach(zombie);
         zombie.setTarget(player);
-        source.sendSuccess(Component.text("Spawned AdvancedZombie with profile '" + profile.get().name() + "'"), false);
+        source.sendSuccess(Component.text("Spawned AdvancedZombie with profile '" + zombieProfile.name() + "'"), false);
         return 1;
     }
 

@@ -93,16 +93,7 @@ public final class ConfigManager {
         YamlConfiguration newBreakBlock = loadDefaultResource("features/break-block.yml");
 
         List<String> oldEnabledWorlds = readOptionalStringList(old, "enabled-worlds");
-        List<String> disabledWorlds = new ArrayList<>();
-        if (oldEnabledWorlds != null && !oldEnabledWorlds.contains("*")) {
-            Set<String> enabledSet = new LinkedHashSet<>(oldEnabledWorlds);
-            for (String worldName : knownWorlds) {
-                if (!enabledSet.contains(worldName)) {
-                    disabledWorlds.add(worldName);
-                }
-            }
-            Collections.sort(disabledWorlds);
-        }
+        List<String> disabledWorlds = MigrationLogic.computeDisabledWorlds(knownWorlds, oldEnabledWorlds);
         newGlobal.set("disabled-worlds", disabledWorlds);
 
         if (old.isBoolean("enabled")) {
