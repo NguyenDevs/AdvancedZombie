@@ -23,10 +23,10 @@ import org.nguyendevs.advancedZombie.path.Pos;
 import org.nguyendevs.advancedZombie.path.WorldView;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -45,6 +45,8 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
 
     private UUID targetId;
     private Pos stand;
+    private List<PathStep> actionSteps;
+    private int actionStepIndex;
     private Deque<Action> pendingActions;
     private Action currentAction;
     private int walkStartTick;
@@ -100,20 +102,30 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             if (fallback.isEmpty()) {
                 return false;
             }
+            PathStep step = new PathStep(start, start, 0.0, fallback);
+            this.actionSteps = List.of(step);
+            this.actionStepIndex = 0;
             this.stand = start;
             this.pendingActions = new ArrayDeque<>(fallback);
             this.targetId = target.getUniqueId();
             this.memory = targetId;
             return true;
         }
-        Optional<PathStep> blocking = result.path().map(Path::firstStepWithActions).orElse(Optional.empty());
-        if (blocking.isEmpty()) {
+        Path path = result.path().get();
+        List<PathStep> steps = new ArrayList<>();
+        for (PathStep step : path.steps()) {
+            if (!step.actions().isEmpty()) {
+                steps.add(step);
+            }
+        }
+        if (steps.isEmpty()) {
             return false;
         }
-
-        PathStep step = blocking.get();
-        this.stand = step.from();
-        this.pendingActions = new ArrayDeque<>(step.actions());
+        this.actionSteps = steps;
+        this.actionStepIndex = 0;
+        PathStep first = steps.get(0);
+        this.stand = first.from();
+        this.pendingActions = new ArrayDeque<>(first.actions());
         this.targetId = target.getUniqueId();
         this.memory = targetId;
         return true;
@@ -167,8 +179,8 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         }
 
         World world = zombie.getWorld();
-        Location standCenter = new Location(world, stand.x() + 0.5, stand.y(), stand.z() + 0.5);
         if (currentAction != null) {
+            Location standCenter = new Location(world, stand.x() + 0.5, stand.y(), stand.z() + 0.5);
             if (zombie.getLocation().distanceSquared(standCenter) > PUSHED_AWAY_SQ) {
                 fail(global);
                 return;
@@ -187,7 +199,11 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         }
 
         while (currentAction == null) {
-            if (pendingActions.isEmpty()) {
+            if (pendingActions == null || pendingActions.isEmpty()) {
+                if (advanceActionStep(now)) {
+                    continue;
+                }
+                actionSteps = null;
                 pendingActions = null;
                 stand = null;
                 nextPlanTick = now + global.postActionReplanTicks();
@@ -196,6 +212,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
                 }
                 return;
             }
+            Location standCenter = new Location(world, stand.x() + 0.5, stand.y(), stand.z() + 0.5);
             if (zombie.getLocation().distanceSquared(standCenter) > WALK_ARRIVE_SQ) {
                 if (now - walkStartTick > global.walkTimeoutTicks()) {
                     fail(global);
@@ -243,11 +260,29 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             currentAction = null;
         }
         pendingActions = null;
+        actionSteps = null;
+        actionStepIndex = 0;
         stand = null;
         targetId = null;
         if (zombie.isValid()) {
             zombie.getPathfinder().stopPathfinding();
         }
+    }
+
+    private boolean advanceActionStep(int now) {
+        if (actionSteps == null) {
+            return false;
+        }
+        actionStepIndex++;
+        if (actionStepIndex >= actionSteps.size()) {
+            return false;
+        }
+        PathStep step = actionSteps.get(actionStepIndex);
+        stand = step.from();
+        pendingActions = new ArrayDeque<>(step.actions());
+        walkStartTick = now;
+        nextMoveTick = 0;
+        return true;
     }
 
     private void fail(GlobalConfig global) {
@@ -261,6 +296,8 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             currentAction = null;
         }
         pendingActions = null;
+        actionSteps = null;
+        actionStepIndex = 0;
         stand = null;
         targetId = null;
         nextPlanTick = Bukkit.getCurrentTick() + global.replanTicks();
