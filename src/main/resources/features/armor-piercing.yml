@@ -1,0 +1,4 @@
+enabled: true
+chance-percent: 25.0
+health-percent: 10.0
+leave-health: 1.0

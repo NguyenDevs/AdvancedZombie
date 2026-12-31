@@ -6,16 +6,15 @@ import com.destroystokyo.paper.entity.ai.GoalType;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
-import org.bukkit.inventory.ItemStack;
 import org.nguyendevs.advancedZombie.action.Action;
 import org.nguyendevs.advancedZombie.ability.AbilityContext;
-import org.nguyendevs.advancedZombie.config.PluginConfig;
-import org.nguyendevs.advancedZombie.config.ToolProfile;
+import org.nguyendevs.advancedZombie.config.ConfigBundle;
+import org.nguyendevs.advancedZombie.config.FeatureIds;
+import org.nguyendevs.advancedZombie.config.GlobalConfig;
 import org.nguyendevs.advancedZombie.path.MovementRule;
 import org.nguyendevs.advancedZombie.path.Path;
 import org.nguyendevs.advancedZombie.path.PathPlanner;
@@ -23,6 +22,7 @@ import org.nguyendevs.advancedZombie.path.PathResult;
 import org.nguyendevs.advancedZombie.path.PathStep;
 import org.nguyendevs.advancedZombie.path.Pos;
 import org.nguyendevs.advancedZombie.path.WorldView;
+import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -36,7 +36,6 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
 
     private static final double WALK_ARRIVE_SQ = 1.0;
     private static final double PUSHED_AWAY_SQ = 4.0;
-    private static final int TARGET_SEARCH_INTERVAL = 40;
 
     private final ZombieGoalManager manager;
     private final Zombie zombie;
@@ -47,7 +46,6 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
     private int nextPlanTick;
 
     private UUID targetId;
-    private Material plannedToolMaterial;
     private Pos stand;
     private Deque<Action> pendingActions;
     private Action currentAction;
@@ -69,43 +67,38 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         if (now < nextPlanTick) {
             return false;
         }
-        PluginConfig config = manager.config();
-        if (!config.enabled() || !zombie.isValid() || zombie.isDead() || !manager.isCandidate(zombie)) {
+        ConfigBundle config = manager.config();
+        Optional<ZombieProfile> profileOpt = manager.activeProfile(zombie);
+        if (profileOpt.isEmpty() || !config.breakBlock().enabled()
+                || !profileOpt.get().hasAbility(FeatureIds.BREAK_BLOCK)) {
             return false;
         }
-        ToolProfile tool = currentToolProfile(config);
-        if (tool == null) {
-            nextPlanTick = now + config.replanTicks();
-            return false;
-        }
-        LivingEntity target = findTarget(config, now);
+        GlobalConfig global = config.global();
+        LivingEntity target = findTarget(config, profileOpt.get(), now);
         if (target == null) {
-            nextPlanTick = now + config.replanTicks();
+            nextPlanTick = now + global.replanTicks();
             return false;
         }
-        if (!manager.planningGate().tryAcquire(now, config.plansPerTick())) {
+        if (!manager.planningGate().tryAcquire(now, global.plansPerTick())) {
             return false;
         }
-        nextPlanTick = now + config.replanTicks() + ThreadLocalRandom.current().nextInt(10);
+        int jitter = global.replanJitterTicks() > 0
+                ? ThreadLocalRandom.current().nextInt(global.replanJitterTicks() + 1)
+                : 0;
+        nextPlanTick = now + global.replanTicks() + jitter;
 
+        ZombieProfile profile = profileOpt.get();
         World world = zombie.getWorld();
         Location location = zombie.getLocation();
         Pos start = new Pos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
         Location targetLocation = target.getLocation();
         Pos goal = new Pos(targetLocation.getBlockX(), targetLocation.getBlockY(), targetLocation.getBlockZ());
 
-        AbilityContext abilityContext = new AbilityContext(
-                zombie,
-                config,
-                tool,
-                mainHand(),
-                manager.protection(),
-                Bukkit::getCurrentTick
-        );
-        List<MovementRule> rules = manager.abilities().rulesFor(abilityContext);
-        WorldView view = new BukkitWorldView(world);
+        AbilityContext abilityContext = manager.context(zombie, profile);
+        List<MovementRule> rules = manager.abilities().movementRules(abilityContext);
         PathPlanner planner = manager.planner();
-        PathResult result = planner.plan(view, start, goal, rules, config.maxNodes());
+        WorldView view = new BukkitWorldView(world);
+        PathResult result = planner.plan(view, start, goal, rules, global.maxNodes());
         if (result.path().isEmpty()) {
             return false;
         }
@@ -118,26 +111,23 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         this.stand = step.from();
         this.pendingActions = new ArrayDeque<>(step.actions());
         this.targetId = target.getUniqueId();
-        this.plannedToolMaterial = tool.material();
         this.memory = targetId;
         return true;
     }
 
     @Override
     public boolean shouldStayActive() {
-        PluginConfig config = manager.config();
-        if (!config.enabled() || !zombie.isValid() || zombie.isDead() || !manager.isCandidate(zombie)) {
+        ConfigBundle config = manager.config();
+        Optional<ZombieProfile> profile = manager.activeProfile(zombie);
+        if (profile.isEmpty() || !config.breakBlock().enabled()
+                || !profile.get().hasAbility(FeatureIds.BREAK_BLOCK)) {
             return false;
         }
         if (pendingActions == null && currentAction == null) {
             return false;
         }
-        ToolProfile tool = currentToolProfile(config);
-        if (tool == null || plannedToolMaterial == null || tool.material() != plannedToolMaterial) {
-            return false;
-        }
         Player target = targetId == null ? null : Bukkit.getPlayer(targetId);
-        double maxSq = config.maxTargetDistance() * config.maxTargetDistance();
+        double maxSq = config.breakBlock().maxTargetDistance() * config.breakBlock().maxTargetDistance();
         return isHuntable(target) && inRange(target, maxSq);
     }
 
@@ -155,20 +145,19 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
     @Override
     public void tick() {
         int now = Bukkit.getCurrentTick();
-        PluginConfig config = manager.config();
-        if (!zombie.isValid() || zombie.isDead() || pendingActions == null || stand == null) {
-            fail(config);
-            return;
-        }
-        ToolProfile tool = currentToolProfile(config);
-        if (tool == null || plannedToolMaterial == null || tool.material() != plannedToolMaterial) {
-            fail(config);
+        ConfigBundle config = manager.config();
+        GlobalConfig global = config.global();
+        Optional<ZombieProfile> profile = manager.activeProfile(zombie);
+        if (profile.isEmpty() || !config.breakBlock().enabled()
+                || !profile.get().hasAbility(FeatureIds.BREAK_BLOCK)
+                || pendingActions == null || stand == null) {
+            fail(global);
             return;
         }
         Player target = targetId == null ? null : Bukkit.getPlayer(targetId);
-        double maxSq = config.maxTargetDistance() * config.maxTargetDistance();
+        double maxSq = config.breakBlock().maxTargetDistance() * config.breakBlock().maxTargetDistance();
         if (!isHuntable(target) || !inRange(target, maxSq)) {
-            fail(config);
+            fail(global);
             return;
         }
 
@@ -176,7 +165,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         Location standCenter = new Location(world, stand.x() + 0.5, stand.y(), stand.z() + 0.5);
         if (currentAction != null) {
             if (zombie.getLocation().distanceSquared(standCenter) > PUSHED_AWAY_SQ) {
-                fail(config);
+                fail(global);
                 return;
             }
             Action.Result result = currentAction.tick();
@@ -186,7 +175,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             if (result == Action.Result.FAILED) {
                 currentAction.cancel();
                 currentAction = null;
-                failPlan(config);
+                failPlan(global);
                 return;
             }
             currentAction = null;
@@ -196,15 +185,15 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             if (pendingActions.isEmpty()) {
                 pendingActions = null;
                 stand = null;
-                nextPlanTick = now + 2;
+                nextPlanTick = now + global.postActionReplanTicks();
                 if (zombie.isValid()) {
                     zombie.getPathfinder().stopPathfinding();
                 }
                 return;
             }
             if (zombie.getLocation().distanceSquared(standCenter) > WALK_ARRIVE_SQ) {
-                if (now - walkStartTick > config.walkTimeoutTicks()) {
-                    fail(config);
+                if (now - walkStartTick > global.walkTimeoutTicks()) {
+                    fail(global);
                     return;
                 }
                 zombie.getPathfinder().moveTo(standCenter, 1.0);
@@ -217,7 +206,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             Action.Result startResult = next.start();
             if (startResult == Action.Result.FAILED) {
                 next.cancel();
-                failPlan(config);
+                failPlan(global);
                 return;
             }
             currentAction = next;
@@ -247,18 +236,17 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         pendingActions = null;
         stand = null;
         targetId = null;
-        plannedToolMaterial = null;
         if (zombie.isValid()) {
             zombie.getPathfinder().stopPathfinding();
         }
     }
 
-    private void fail(PluginConfig config) {
+    private void fail(GlobalConfig global) {
         forceCancel();
-        nextPlanTick = Bukkit.getCurrentTick() + config.replanTicks();
+        nextPlanTick = Bukkit.getCurrentTick() + global.replanTicks();
     }
 
-    private void failPlan(PluginConfig config) {
+    private void failPlan(GlobalConfig global) {
         if (currentAction != null) {
             currentAction.cancel();
             currentAction = null;
@@ -266,30 +254,17 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         pendingActions = null;
         stand = null;
         targetId = null;
-        plannedToolMaterial = null;
-        nextPlanTick = Bukkit.getCurrentTick() + config.replanTicks();
+        nextPlanTick = Bukkit.getCurrentTick() + global.replanTicks();
         if (zombie.isValid()) {
             zombie.getPathfinder().stopPathfinding();
         }
     }
 
-    private ItemStack mainHand() {
-        if (zombie.getEquipment() == null) {
+    private LivingEntity findTarget(ConfigBundle config, ZombieProfile profile, int now) {
+        if (!profile.hasAbility(FeatureIds.BREAK_BLOCK)) {
             return null;
         }
-        return zombie.getEquipment().getItemInMainHand();
-    }
-
-    private ToolProfile currentToolProfile(PluginConfig config) {
-        ItemStack hand = mainHand();
-        if (hand == null || hand.getType().isAir()) {
-            return null;
-        }
-        return config.toolProfile(hand.getType());
-    }
-
-    private LivingEntity findTarget(PluginConfig config, int now) {
-        double max = config.maxTargetDistance();
+        double max = config.breakBlock().maxTargetDistance();
         double maxSq = max * max;
         LivingEntity current = zombie.getTarget();
         if (current instanceof Player player) {
@@ -312,7 +287,8 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         if (now < nextTargetSearch) {
             return null;
         }
-        nextTargetSearch = now + TARGET_SEARCH_INTERVAL;
+        int interval = config.global().targetSearchIntervalTicks();
+        nextTargetSearch = now + interval;
         Player best = null;
         double bestDistance = Double.MAX_VALUE;
         for (Player player : zombie.getWorld().getPlayers()) {

@@ -7,17 +7,15 @@ import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
-import org.bukkit.inventory.ItemStack;
 import org.nguyendevs.advancedZombie.AdvancedZombie;
 import org.nguyendevs.advancedZombie.config.ConfigException;
-import org.nguyendevs.advancedZombie.config.PluginConfig;
+import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.List;
-import java.util.Locale;
+import java.util.Optional;
 
 public final class AzCommand {
 
@@ -30,18 +28,18 @@ public final class AzCommand {
 
             LiteralArgumentBuilder<CommandSourceStack> spawn = Commands.literal("spawn")
                     .requires(Commands.hasPermission("advancedzombie.command.spawn"))
-                    .executes(context -> spawn(plugin, context.getSource(), "IRON_PICKAXE"))
-                    .then(Commands.argument("tool", StringArgumentType.word())
+                    .executes(context -> spawn(plugin, context.getSource(), "default"))
+                    .then(Commands.argument("profile", StringArgumentType.word())
                             .suggests((context, builder) -> {
-                                for (Material material : plugin.config().toolMaterials()) {
-                                    builder.suggest(material.name());
+                                for (String name : plugin.config().profiles().asMap().keySet()) {
+                                    builder.suggest(name);
                                 }
                                 return builder.buildFuture();
                             })
                             .executes(context -> spawn(
                                     plugin,
                                     context.getSource(),
-                                    StringArgumentType.getString(context, "tool")
+                                    StringArgumentType.getString(context, "profile")
                             )));
 
             LiteralArgumentBuilder<CommandSourceStack> reload = Commands.literal("reload")
@@ -56,29 +54,24 @@ public final class AzCommand {
         });
     }
 
-    private static int spawn(AdvancedZombie plugin, CommandSourceStack source, String toolName) {
+    private static int spawn(AdvancedZombie plugin, CommandSourceStack source, String profileName) {
         CommandSender sender = source.getSender();
         if (!(sender instanceof Player player)) {
             source.sendFailure(Component.text("Only players can use /az spawn."));
             return 0;
         }
-        PluginConfig config = plugin.config();
-        Material material = Material.matchMaterial(toolName.trim().toUpperCase(Locale.ROOT));
-        if (material == null || config.toolProfile(material) == null) {
-            source.sendFailure(Component.text("Unknown or disabled tool: " + toolName));
+        Optional<ZombieProfile> profile = plugin.config().profiles().profile(profileName);
+        if (profile.isEmpty()) {
+            source.sendFailure(Component.text("Unknown zombie profile: " + profileName + ". Available: "
+                    + String.join(", ", plugin.config().profiles().asMap().keySet())));
             return 0;
         }
         Location location = player.getLocation();
-        Zombie zombie = player.getWorld().spawn(location, Zombie.class, spawned -> {
-            plugin.goalManager().mark(spawned);
-            if (spawned.getEquipment() != null) {
-                spawned.getEquipment().setItemInMainHand(new ItemStack(material));
-                spawned.getEquipment().setItemInMainHandDropChance(0.0f);
-            }
-            spawned.setTarget(player);
-        });
+        Zombie zombie = player.getWorld().spawn(location, Zombie.class);
+        plugin.goalManager().assignProfile(zombie, profile.get());
         plugin.goalManager().attach(zombie);
-        source.sendSuccess(Component.text("Spawned AdvancedZombie with " + material.name()), false);
+        zombie.setTarget(player);
+        source.sendSuccess(Component.text("Spawned AdvancedZombie with profile '" + profile.get().name() + "'"), false);
         return 1;
     }
 

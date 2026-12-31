@@ -1,0 +1,11 @@
+enabled: true
+chance-percent: 25.0
+min-count: 2
+max-count: 4
+
+debuff:
+  min-duration-seconds: 3.0
+  max-duration-seconds: 8.0
+  effects:
+    SLOWNESS: 0
+    WEAKNESS: 0

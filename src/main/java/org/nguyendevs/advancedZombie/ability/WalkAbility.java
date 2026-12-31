@@ -7,7 +7,7 @@ import org.nguyendevs.advancedZombie.path.rule.WalkRule;
 
 import java.util.List;
 
-public final class WalkAbility implements Ability {
+public final class WalkAbility implements Ability, Ability.Movement {
 
     private static final List<MovementRule> RULES = List.of(
             new WalkRule(),
@@ -21,12 +21,12 @@ public final class WalkAbility implements Ability {
     }
 
     @Override
-    public boolean isAvailable(AbilityContext context) {
+    public boolean isBase() {
         return true;
     }
 
     @Override
-    public List<MovementRule> createRules(AbilityContext context) {
+    public List<MovementRule> movementRules(AbilityContext context) {
         return RULES;
     }
 }

@@ -1,6 +1,12 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.path.MovementRule;
+import org.nguyendevs.advancedZombie.zombie.ZombieProfile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,13 +19,91 @@ public final class AbilityRegistry {
         this.abilities = List.copyOf(abilities);
     }
 
-    public List<MovementRule> rulesFor(AbilityContext context) {
+    public List<String> orderedAbilityIds() {
+        List<String> ids = new ArrayList<>(abilities.size());
+        for (Ability ability : abilities) {
+            ids.add(ability.id());
+        }
+        return List.copyOf(ids);
+    }
+
+    public List<MovementRule> movementRules(AbilityContext context) {
         List<MovementRule> rules = new ArrayList<>();
         for (Ability ability : abilities) {
-            if (ability.isAvailable(context)) {
-                rules.addAll(ability.createRules(context));
+            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Movement movement) {
+                rules.addAll(movement.movementRules(context));
             }
         }
         return rules;
+    }
+
+    public void fireSpawn(AbilityContext context) {
+        for (Ability ability : abilities) {
+            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Spawn hook) {
+                hook.onSpawn(context);
+            }
+        }
+    }
+
+    public void fireDamaged(AbilityContext context, EntityDamageEvent event) {
+        for (Ability ability : abilities) {
+            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Damaged hook) {
+                hook.onDamaged(context, event);
+            }
+        }
+    }
+
+    public void fireAttack(AbilityContext context, LivingEntity target, EntityDamageByEntityEvent event) {
+        AttackContext attack = new AttackContext(context, target, event);
+        for (Ability ability : abilities) {
+            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Attack hook) {
+                hook.onAttack(context, attack);
+            }
+        }
+        attack.resolveAndApply();
+    }
+
+    public void fireDeath(AbilityContext context, EntityDeathEvent event) {
+        for (Ability ability : abilities) {
+            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Death hook) {
+                hook.onDeath(context, event);
+            }
+        }
+    }
+
+    public void fireMinionAttack(AbilityServices services, EntityDamageByEntityEvent event) {
+        for (Ability ability : abilities) {
+            if (ability instanceof Ability.MinionAttack hook) {
+                hook.onMinionAttack(services, event);
+            }
+        }
+    }
+
+    public void tick(AbilityServices services) {
+        for (Ability ability : abilities) {
+            if (ability instanceof Ability.Tick hook) {
+                hook.tickSkill(services);
+            }
+        }
+    }
+
+    public void clear(AbilityContext context) {
+        for (Ability ability : abilities) {
+            if (isEnabledFor(ability, context.profile()) && ability instanceof Ability.Cleanup hook) {
+                hook.clear(context);
+            }
+        }
+    }
+
+    public void shutdown() {
+        for (Ability ability : abilities) {
+            if (ability instanceof Ability.Shutdown hook) {
+                hook.shutdown();
+            }
+        }
+    }
+
+    private static boolean isEnabledFor(Ability ability, ZombieProfile profile) {
+        return ability.isBase() || profile.hasAbility(ability.id());
     }
 }

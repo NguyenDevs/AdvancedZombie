@@ -84,6 +84,12 @@ public final class BreakBlockAction implements Action {
             cancel();
             return Result.FAILED;
         }
+        if (zombie.getEquipment() == null
+                || zombie.getEquipment().getItemInMainHand().getType() != tool.getType()) {
+            clearCracks();
+            started = false;
+            return Result.FAILED;
+        }
         Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
         if (!matches(block)) {
             clearCracks();

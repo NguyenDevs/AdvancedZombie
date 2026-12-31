@@ -1,5 +1,9 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.path.MovementRule;
 
 import java.util.List;
@@ -8,7 +12,43 @@ public interface Ability {
 
     String id();
 
-    boolean isAvailable(AbilityContext context);
+    default boolean isBase() {
+        return false;
+    }
 
-    List<MovementRule> createRules(AbilityContext context);
+    interface Spawn {
+        void onSpawn(AbilityContext context);
+    }
+
+    interface Damaged {
+        void onDamaged(AbilityContext context, EntityDamageEvent event);
+    }
+
+    interface Attack {
+        void onAttack(AbilityContext context, AttackContext attack);
+    }
+
+    interface Death {
+        void onDeath(AbilityContext context, EntityDeathEvent event);
+    }
+
+    interface Tick {
+        void tickSkill(AbilityServices services);
+    }
+
+    interface Movement {
+        List<MovementRule> movementRules(AbilityContext context);
+    }
+
+    interface Cleanup {
+        void clear(AbilityContext context);
+    }
+
+    interface Shutdown {
+        void shutdown();
+    }
+
+    interface MinionAttack {
+        void onMinionAttack(AbilityServices services, EntityDamageByEntityEvent event);
+    }
 }

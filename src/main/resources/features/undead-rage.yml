@@ -1,0 +1,4 @@
+enabled: true
+duration-seconds: 5.0
+damage-bonus-percent: 30.0
+speed-bonus-percent: 20.0

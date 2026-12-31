@@ -1,0 +1,86 @@
+enabled: true
+max-target-distance: 24.0
+drop-blocks: true
+
+hardness-multiplier: 1.5
+speed-factor: 0.25
+min-ticks: 5.0
+break-cost-divisor: 1.0
+
+allowed-tools:
+  - WOODEN_PICKAXE
+  - STONE_PICKAXE
+  - IRON_PICKAXE
+  - GOLDEN_PICKAXE
+  - DIAMOND_PICKAXE
+  - NETHERITE_PICKAXE
+  - WOODEN_SHOVEL
+  - STONE_SHOVEL
+  - IRON_SHOVEL
+  - GOLDEN_SHOVEL
+  - DIAMOND_SHOVEL
+  - NETHERITE_SHOVEL
+  - WOODEN_AXE
+  - STONE_AXE
+  - IRON_AXE
+  - GOLDEN_AXE
+  - DIAMOND_AXE
+  - NETHERITE_AXE
+
+tool-speeds:
+  WOODEN: 2.0
+  STONE: 4.0
+  GOLDEN: 12.0
+  IRON: 6.0
+  DIAMOND: 8.0
+  NETHERITE: 9.0
+
+pickaxe-blocks:
+  - STONE
+  - COBBLESTONE
+  - DEEPSLATE
+  - COBBLED_DEEPSLATE
+  - GRANITE
+  - DIORITE
+  - ANDESITE
+  - NETHERRACK
+  - BLACKSTONE
+  - SANDSTONE
+  - RED_SANDSTONE
+  - BRICKS
+  - NETHER_BRICKS
+  - END_STONE
+  - TERRACOTTA
+  - COAL_ORE
+  - IRON_ORE
+  - COPPER_ORE
+  - IRON_BLOCK
+  - COAL_BLOCK
+
+shovel-blocks:
+  - DIRT
+  - GRASS_BLOCK
+  - PODZOL
+  - SAND
+  - RED_SAND
+  - GRAVEL
+  - CLAY
+  - SNOW_BLOCK
+  - SOUL_SAND
+  - SOUL_SOIL
+
+axe-blocks:
+  - OAK_LOG
+  - OAK_PLANKS
+  - BIRCH_LOG
+  - BIRCH_PLANKS
+  - SPRUCE_LOG
+  - SPRUCE_PLANKS
+  - JUNGLE_LOG
+  - JUNGLE_PLANKS
+  - ACACIA_LOG
+  - ACACIA_PLANKS
+  - DARK_OAK_LOG
+  - DARK_OAK_PLANKS
+  - CRAFTING_TABLE
+  - OAK_FENCE
