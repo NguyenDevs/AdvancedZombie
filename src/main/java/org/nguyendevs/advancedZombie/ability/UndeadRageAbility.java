@@ -128,8 +128,6 @@ public final class UndeadRageAbility
     private void spawnAura(Zombie zombie, int now) {
         World world = zombie.getWorld();
         Location base = zombie.getLocation();
-        Location head = base.clone().add(0.0, zombie.getHeight() + 0.25, 0.0);
-        world.spawnParticle(Particle.ANGRY_VILLAGER, head, 2, 0.25, 0.15, 0.25, 0.0);
         double angle = now * 0.35;
         for (int i = 0; i < 6; i++) {
             double a = angle + i * (Math.PI / 3.0);
