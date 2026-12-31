@@ -101,6 +101,12 @@ plugins/AdvancedZombie/
 
 Mọi menu dùng chung `GuiHolder` (`InventoryHolder`) để nhận diện, không dựa vào tiêu đề. Kích thước 54 slot, content 0–44, có phân trang và nút quay lại.
 
+Hiển thị:
+- Tên item, lore và tiêu đề GUI được ép `italic = false` (trừ khi message cố tình dùng `&o`), nên không còn bị nghiêng mặc định của Minecraft.
+- Item được dàn đều theo lưới cân đối trong vùng 9×5 (hàm `GuiLayout`), mỗi hàng tự căn giữa; item của feature detail sinh từ schema của feature đó.
+- Lore dài (ví dụ danh sách block của Break Block) được tự động xuống dòng (`LoreWrap`), dòng tiếp theo dùng mẫu `gui.item.continuation`.
+- Bottom bar có filler pane cố định; console in ASCII logo khi enable (`LogoPrinter`).
+
 Bố cục:
 - **Main**: danh sách khả năng + trạng thái; bottom bar: Previous 45, General Config 47, Page 49, Profiles 51, Next 53.
 - **Feature detail**: item bật/tắt `enabled` + toàn bộ tham số; bottom bar: Previous 45, Back 47, Page 49, Close 51, Next 53.

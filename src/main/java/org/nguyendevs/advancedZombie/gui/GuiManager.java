@@ -2,6 +2,7 @@ package org.nguyendevs.advancedZombie.gui;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -551,20 +552,35 @@ public final class GuiManager implements Listener {
                         String tool = draft.getString(base + ".tool", "");
                         String toolDisplay = tool == null || tool.isBlank()
                                 ? plugin.messageService().raw("gui.value.none") : tool;
+                        List<Component> profileLore = new ArrayList<>();
+                        profileLore.add(plugin.messageService().get("gui.profile-icon.lore-chance",
+                                "value", formatNumber(chance)));
+                        List<String> abilityLines = LoreWrap.wrap(
+                                abilities.isEmpty()
+                                        ? plugin.messageService().raw("gui.value.none")
+                                        : String.join(", ", abilities),
+                                34
+                        );
+                        for (int i = 0; i < abilityLines.size(); i++) {
+                            profileLore.add(plugin.messageService().get(
+                                    i == 0 ? "gui.profile-icon.lore-abilities"
+                                            : "gui.profile-icon.continuation",
+                                    "value", abilityLines.get(i)
+                            ));
+                        }
+                        List<String> toolLines = LoreWrap.wrap(toolDisplay, 34);
+                        for (int i = 0; i < toolLines.size(); i++) {
+                            profileLore.add(plugin.messageService().get(
+                                    i == 0 ? "gui.profile-icon.lore-tool"
+                                            : "gui.profile-icon.continuation",
+                                    "value", toolLines.get(i)
+                            ));
+                        }
+                        profileLore.add(plugin.messageService().get("gui.feature-icon.lore-open"));
                         ItemStack item = icon(
                                 Material.PLAYER_HEAD,
                                 plugin.messageService().get("gui.profile-icon.name", "profile", name),
-                                List.of(
-                                        plugin.messageService().get("gui.profile-icon.lore-chance",
-                                                "value", formatNumber(chance)),
-                                        plugin.messageService().get("gui.profile-icon.lore-abilities",
-                                                "value", abilities.isEmpty()
-                                                        ? plugin.messageService().raw("gui.value.none")
-                                                        : String.join(", ", abilities)),
-                                        plugin.messageService().get("gui.profile-icon.lore-tool",
-                                                "value", toolDisplay),
-                                        plugin.messageService().get("gui.feature-icon.lore-open")
-                                )
+                                profileLore
                         );
                         entries.add(new Entry(item, player -> {
                             GuiSession s = sessions.get(player.getUniqueId());
@@ -592,15 +608,15 @@ public final class GuiManager implements Listener {
         int totalPages = Math.max(1, (entries.size() + CONTENT_SIZE - 1) / CONTENT_SIZE);
         int page = Math.max(0, Math.min(state.page, totalPages - 1));
         int start = page * CONTENT_SIZE;
-        for (int i = 0; i < CONTENT_SIZE; i++) {
-            int entryIndex = start + i;
-            if (entryIndex >= entries.size()) {
-                break;
-            }
-            Entry entry = entries.get(entryIndex);
-            inventory.setItem(i, entry.item);
+        int end = Math.min(entries.size(), start + CONTENT_SIZE);
+        List<Entry> pageEntries = entries.subList(start, end);
+        List<Integer> contentSlots = GuiLayout.slots(pageEntries.size());
+        for (int i = 0; i < pageEntries.size(); i++) {
+            Entry entry = pageEntries.get(i);
+            int slot = contentSlots.get(i);
+            inventory.setItem(slot, entry.item);
             if (entry.click != null) {
-                actions.put(i, entry.click);
+                actions.put(slot, entry.click);
             }
         }
 
@@ -633,6 +649,7 @@ public final class GuiManager implements Listener {
                         player -> navigate(player, state, page + 1));
             }
         }
+        fillBottomBar(inventory);
         return new ActiveMenu(holder, inventory, actions, new MenuState(state.kind, page, state.target));
     }
 
@@ -649,8 +666,11 @@ public final class GuiManager implements Listener {
         for (OptionSchema option : options) {
             String path = pathPrefix.isEmpty() ? option.path() : pathPrefix + option.path();
             List<Component> lore = new ArrayList<>();
-            lore.add(plugin.messageService().get("gui.item.current-value",
-                    "value", formatValue(option, draft, path)));
+            List<String> valueLines = formatValueLines(option, draft, path);
+            lore.add(plugin.messageService().get("gui.item.current-value", "value", valueLines.get(0)));
+            for (int i = 1; i < valueLines.size(); i++) {
+                lore.add(plugin.messageService().get("gui.item.continuation", "value", valueLines.get(i)));
+            }
             lore.add(plugin.messageService().get("gui.item.type",
                     "type", plugin.messageService().raw("gui.option-type."
                             + option.type().name().toLowerCase().replace('_', '-'))));
@@ -727,7 +747,7 @@ public final class GuiManager implements Listener {
     }
 
     private Component buildTitle(GuiSession session, MenuState state) {
-        return switch (state.kind) {
+        Component title = switch (state.kind) {
             case MAIN -> plugin.messageService().get("gui.main.title");
             case FEATURE -> {
                 FeatureSchema schema = schema(state.target);
@@ -742,6 +762,7 @@ public final class GuiManager implements Listener {
             case PROFILE_DETAIL -> plugin.messageService().get("gui.profile.title",
                     "profile", state.target == null ? "" : state.target);
         };
+        return noItalic(title);
     }
 
     private FeatureSchema schema(String id) {
@@ -798,6 +819,30 @@ public final class GuiManager implements Listener {
         };
     }
 
+    private List<String> formatValueLines(OptionSchema option, DraftFile draft, String path) {
+        String value = formatValue(option, draft, path);
+        if (option.type() == OptionType.BOOLEAN
+                || option.type() == OptionType.INTEGER
+                || option.type() == OptionType.DOUBLE) {
+            return List.of(value);
+        }
+        List<String> lines = LoreWrap.wrap(value, 34);
+        return lines.isEmpty() ? List.of(value) : lines;
+    }
+
+    private void fillBottomBar(Inventory inventory) {
+        ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+        for (int slot = 45; slot < SIZE; slot++) {
+            if (inventory.getItem(slot) == null) {
+                inventory.setItem(slot, filler);
+            }
+        }
+    }
+
+    private static Component noItalic(Component component) {
+        return component.decoration(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
     private static String formatNumber(double value) {
         if (Double.isFinite(value) && value == Math.rint(value) && Math.abs(value) < 1.0E15) {
             return Long.toString((long) value);
@@ -809,8 +854,8 @@ public final class GuiManager implements Listener {
         ItemStack item = new ItemStack(material == null ? Material.STONE : material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.displayName(name);
-            meta.lore(lore);
+            meta.displayName(noItalic(name));
+            meta.lore(lore.stream().map(GuiManager::noItalic).toList());
             item.setItemMeta(meta);
         }
         return item;

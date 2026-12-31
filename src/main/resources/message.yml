@@ -215,6 +215,7 @@ gui:
     click-edit: "&eClick to edit"
     click-open: "&eClick to open"
     current-value: "&7Current: &f{value}"
+    continuation: "&7  {value}"
     type: "&7Type: &f{type}"
     range: "&7Range: &f{min} &7to &f{max}"
     description: "&7{description}"
@@ -236,6 +237,7 @@ gui:
     lore-chance: "&7Spawn chance: &f{value}%"
     lore-abilities: "&7Abilities: &f{value}"
     lore-tool: "&7Tool: &f{value}"
+    continuation: "&7  {value}"
   value:
     none: "(none)"
     list-separator: "&7, &f"

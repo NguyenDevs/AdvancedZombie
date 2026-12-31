@@ -50,6 +50,7 @@ public final class AdvancedZombie extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        LogoPrinter.printLogo(this);
         configManager = new ConfigManager(this);
         List<String> knownWorlds = new ArrayList<>();
         for (World world : Bukkit.getWorlds()) {
