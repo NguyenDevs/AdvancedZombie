@@ -1,5 +1,5 @@
 # Zombie profiles define which abilities a zombie has and how often it spawns with that profile.
-# "default" is required; it is used by /az spawn without arguments and by legacy PDC-marked zombies.
+# "default" is required; it is used by legacy PDC-marked zombies without a stored profile.
 # spawn-chance is a percentage in [0, 100]; the total across all profiles must be <= 100.
 # tool is optional; assigned zombies receive that item in their main hand.
 profiles:
