@@ -188,6 +188,19 @@ public final class ConfigLoader {
             }
             effects.put(type, amplifier);
         }
+        ConfigurationSection parasite = requireSection(config, "parasite", "parasite");
+        double parasiteChance = percent(parasite, "chance-percent", "parasite.chance-percent");
+        double parasiteMinDuration = positiveDouble(parasite, "min-duration-seconds", "parasite.min-duration-seconds");
+        double parasiteMaxDuration = positiveDouble(parasite, "max-duration-seconds", "parasite.max-duration-seconds");
+        if (parasiteMaxDuration < parasiteMinDuration) {
+            throw new ConfigException("parasite.max-duration-seconds: must be >= parasite.min-duration-seconds ("
+                    + parasiteMinDuration + "), got " + parasiteMaxDuration);
+        }
+        int infestedAmplifier = nonNegativeInt(parasite, "infested-amplifier", "parasite.infested-amplifier");
+        int weaknessAmplifier = nonNegativeInt(parasite, "weakness-amplifier", "parasite.weakness-amplifier");
+        if (infestedAmplifier > 255 || weaknessAmplifier > 255) {
+            throw new ConfigException("parasite amplifiers must be <= 255");
+        }
         return new SilverfishSummonConfig(
                 enabled,
                 chance,
@@ -195,7 +208,12 @@ public final class ConfigLoader {
                 maxCount,
                 minDuration,
                 maxDuration,
-                effects
+                effects,
+                parasiteChance,
+                parasiteMinDuration,
+                parasiteMaxDuration,
+                infestedAmplifier,
+                weaknessAmplifier
         );
     }
 

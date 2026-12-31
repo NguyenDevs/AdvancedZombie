@@ -5,6 +5,7 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Silverfish;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -63,7 +64,26 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
                                 Material.CLOCK, 0.05, 3600),
                         OptionSchema.stringMap("debuff.effects",
                                 p + "debuff.effects.label", p + "debuff.effects.description",
-                                Material.SPIDER_EYE, MapValueType.INTEGER, ConfigValidators::debuffEffectsMap)
+                                Material.SPIDER_EYE, MapValueType.INTEGER, ConfigValidators::debuffEffectsMap),
+                        OptionSchema.decimal("parasite.chance-percent",
+                                p + "parasite.chance-percent.label", p + "parasite.chance-percent.description",
+                                Material.SCULK_CATALYST, 0, 100),
+                        OptionSchema.decimal("parasite.min-duration-seconds",
+                                p + "parasite.min-duration-seconds.label",
+                                p + "parasite.min-duration-seconds.description",
+                                Material.CLOCK, 0.05, 3600),
+                        OptionSchema.decimal("parasite.max-duration-seconds",
+                                p + "parasite.max-duration-seconds.label",
+                                p + "parasite.max-duration-seconds.description",
+                                Material.CLOCK, 0.05, 3600),
+                        OptionSchema.integer("parasite.infested-amplifier",
+                                p + "parasite.infested-amplifier.label",
+                                p + "parasite.infested-amplifier.description",
+                                Material.SCULK_CATALYST, 0, 255),
+                        OptionSchema.integer("parasite.weakness-amplifier",
+                                p + "parasite.weakness-amplifier.label",
+                                p + "parasite.weakness-amplifier.description",
+                                Material.FERMENTED_SPIDER_EYE, 0, 255)
                 )
         );
     }
@@ -124,7 +144,27 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
             victim.addPotionEffect(new PotionEffect(entry.getKey(), ticks, entry.getValue()));
         }
         Location location = victim.getLocation().add(0.0, victim.getHeight() * 0.55, 0.0);
-        victim.getWorld().spawnParticle(Particle.WITCH, location, 12, 0.3, 0.4, 0.3, 0.05);
+        victim.getWorld().spawnParticle(Particle.SCULK_SOUL, location, 12, 0.3, 0.4, 0.3, 0.05);
         SoundEffect.SILVERFISH_DEBUFF.play(location);
+        if (victim instanceof Player player
+                && ThreadLocalRandom.current().nextDouble() * 100.0 < config.parasiteChancePercent()) {
+            int parasiteTicks = SilverfishMath.debuffTicks(
+                    config.parasiteMinDurationSeconds(),
+                    config.parasiteMaxDurationSeconds(),
+                    ThreadLocalRandom.current().nextDouble()
+            );
+            player.addPotionEffect(new PotionEffect(
+                    PotionEffectType.INFESTED, parasiteTicks, config.parasiteInfestedAmplifier()));
+            player.addPotionEffect(new PotionEffect(
+                    PotionEffectType.WEAKNESS, parasiteTicks, config.parasiteWeaknessAmplifier()));
+            player.getWorld().spawnParticle(
+                    Particle.SCULK_SOUL, location, 18, 0.35, 0.45, 0.35, 0.05);
+            player.getWorld().spawnParticle(
+                    Particle.DAMAGE_INDICATOR, location, 6, 0.25, 0.25, 0.25, 0.05);
+            SoundEffect.SILVERFISH_PARASITE.play(location);
+            if (silverfish.isValid()) {
+                silverfish.setHealth(0.0);
+            }
+        }
     }
 }

@@ -17,3 +17,16 @@ debuff:
   effects:
     SLOWNESS: 0
     WEAKNESS: 0
+
+# Parasite trigger when a summoned silverfish hits a player.
+parasite:
+  # Chance in percent that the silverfish dies after parasitizing the player.
+  chance-percent: 25.0
+  # Minimum parasite debuff duration in seconds.
+  min-duration-seconds: 3.0
+  # Maximum parasite debuff duration in seconds (random between min and max).
+  max-duration-seconds: 8.0
+  # Amplifier for the Infested (parasite) effect.
+  infested-amplifier: 0
+  # Amplifier for the Weakness effect.
+  weakness-amplifier: 0

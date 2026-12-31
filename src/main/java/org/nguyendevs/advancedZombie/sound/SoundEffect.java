@@ -29,7 +29,8 @@ public enum SoundEffect {
     ARMOR_PIERCING(Sound.ENTITY_ITEM_BREAK, 0.55f, 0.8f),
     TANKY_MONSTERS(Sound.ITEM_SHIELD_BLOCK, 0.55f, 0.8f),
     SILVERFISH_SUMMON(Sound.ENTITY_SILVERFISH_AMBIENT, 0.6f, 0.8f),
-    SILVERFISH_DEBUFF(Sound.ENTITY_SILVERFISH_HURT, 0.55f, 1.2f);
+    SILVERFISH_DEBUFF(Sound.ENTITY_SILVERFISH_HURT, 0.55f, 1.2f),
+    SILVERFISH_PARASITE(Sound.ENTITY_SILVERFISH_DEATH, 0.55f, 0.9f);
 
     private final Sound sound;
     private final float volume;

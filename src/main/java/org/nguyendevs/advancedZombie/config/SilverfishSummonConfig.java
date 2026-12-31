@@ -15,6 +15,11 @@ public final class SilverfishSummonConfig {
     private final double minDebuffDurationSeconds;
     private final double maxDebuffDurationSeconds;
     private final Map<PotionEffectType, Integer> debuffEffects;
+    private final double parasiteChancePercent;
+    private final double parasiteMinDurationSeconds;
+    private final double parasiteMaxDurationSeconds;
+    private final int parasiteInfestedAmplifier;
+    private final int parasiteWeaknessAmplifier;
 
     SilverfishSummonConfig(
             boolean enabled,
@@ -23,7 +28,12 @@ public final class SilverfishSummonConfig {
             int maxCount,
             double minDebuffDurationSeconds,
             double maxDebuffDurationSeconds,
-            Map<PotionEffectType, Integer> debuffEffects
+            Map<PotionEffectType, Integer> debuffEffects,
+            double parasiteChancePercent,
+            double parasiteMinDurationSeconds,
+            double parasiteMaxDurationSeconds,
+            int parasiteInfestedAmplifier,
+            int parasiteWeaknessAmplifier
     ) {
         this.enabled = enabled;
         this.chancePercent = chancePercent;
@@ -32,6 +42,11 @@ public final class SilverfishSummonConfig {
         this.minDebuffDurationSeconds = minDebuffDurationSeconds;
         this.maxDebuffDurationSeconds = maxDebuffDurationSeconds;
         this.debuffEffects = Collections.unmodifiableMap(new LinkedHashMap<>(debuffEffects));
+        this.parasiteChancePercent = parasiteChancePercent;
+        this.parasiteMinDurationSeconds = parasiteMinDurationSeconds;
+        this.parasiteMaxDurationSeconds = parasiteMaxDurationSeconds;
+        this.parasiteInfestedAmplifier = parasiteInfestedAmplifier;
+        this.parasiteWeaknessAmplifier = parasiteWeaknessAmplifier;
     }
 
     public boolean enabled() {
@@ -60,5 +75,25 @@ public final class SilverfishSummonConfig {
 
     public Map<PotionEffectType, Integer> debuffEffects() {
         return debuffEffects;
+    }
+
+    public double parasiteChancePercent() {
+        return parasiteChancePercent;
+    }
+
+    public double parasiteMinDurationSeconds() {
+        return parasiteMinDurationSeconds;
+    }
+
+    public double parasiteMaxDurationSeconds() {
+        return parasiteMaxDurationSeconds;
+    }
+
+    public int parasiteInfestedAmplifier() {
+        return parasiteInfestedAmplifier;
+    }
+
+    public int parasiteWeaknessAmplifier() {
+        return parasiteWeaknessAmplifier;
     }
 }
