@@ -39,6 +39,16 @@ public final class AbilityRegistry {
         return List.copyOf(schemas);
     }
 
+    public List<MovementRule> baseMovementRules(AbilityContext context) {
+        List<MovementRule> rules = new ArrayList<>();
+        for (Ability ability : abilities) {
+            if (ability.isBase() && ability instanceof Ability.Movement movement) {
+                rules.addAll(movement.movementRules(context));
+            }
+        }
+        return rules;
+    }
+
     public List<MovementRule> movementRules(AbilityContext context) {
         List<MovementRule> rules = new ArrayList<>();
         for (Ability ability : abilities) {

@@ -93,9 +93,14 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         Pos goal = new Pos(targetLocation.getBlockX(), targetLocation.getBlockY(), targetLocation.getBlockZ());
 
         AbilityContext abilityContext = manager.context(zombie);
-        List<MovementRule> rules = manager.abilities().movementRules(abilityContext);
         PathPlanner planner = manager.planner();
         WorldView view = new BukkitWorldView(world);
+        List<MovementRule> walkRules = manager.abilities().baseMovementRules(abilityContext);
+        PathResult walkResult = planner.plan(view, start, goal, walkRules, global.maxNodes());
+        if (walkResult.path().isPresent()) {
+            return false;
+        }
+        List<MovementRule> rules = manager.abilities().movementRules(abilityContext);
         PathResult result = planner.plan(view, start, goal, rules, global.maxNodes());
         if (result.path().isEmpty()) {
             List<Action> fallback = manager.abilities().fallbackBreakActions(abilityContext, target);
