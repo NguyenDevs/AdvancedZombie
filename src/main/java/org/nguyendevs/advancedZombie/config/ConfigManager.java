@@ -28,7 +28,7 @@ public final class ConfigManager {
             "hardness-multiplier",
             "speed-factor",
             "min-ticks",
-            "break-cost-divisor",
+            "break-path-penalty",
             "allowed-tools",
             "tool-speeds",
             "pickaxe-blocks",
@@ -100,6 +100,12 @@ public final class ConfigManager {
                 copyValue(old, oldPath, newBreakBlock, key);
             }
         }
+        if (old.contains("break.break-cost-divisor")) {
+            double divisor = old.getDouble("break.break-cost-divisor");
+            if (Double.isFinite(divisor) && divisor > 0.0) {
+                newBreakBlock.set("break-path-penalty", 1.0 / divisor);
+            }
+        }
         for (String key : PERFORMANCE_KEYS) {
             String oldPath = "break." + key;
             if (old.contains(oldPath)) {
@@ -137,7 +143,8 @@ public final class ConfigManager {
                 parse(configs, "features/mob-critical-strikes.yml", ConfigLoader::loadMobCriticalStrikes),
                 parse(configs, "features/tanky-monsters.yml", ConfigLoader::loadTankyMonsters),
                 parse(configs, "features/armor-piercing.yml", ConfigLoader::loadArmorPiercing),
-                parse(configs, "features/silverfish-summon.yml", ConfigLoader::loadSilverfishSummon)
+                parse(configs, "features/silverfish-summon.yml", ConfigLoader::loadSilverfishSummon),
+                parse(configs, "features/zombie-attributes.yml", ConfigLoader::loadZombieAttributes)
         );
 
         for (Map.Entry<String, YamlConfiguration> entry : changed.entrySet()) {

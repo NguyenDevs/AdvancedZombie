@@ -1,8 +1,10 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.nguyendevs.advancedZombie.action.Action;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.path.MovementRule;
@@ -55,5 +57,9 @@ public interface Ability {
 
     interface MinionAttack {
         void onMinionAttack(AbilityServices services, EntityDamageByEntityEvent event);
+    }
+
+    interface FallbackBreak {
+        List<Action> fallbackBreakActions(AbilityContext context, LivingEntity target);
     }
 }

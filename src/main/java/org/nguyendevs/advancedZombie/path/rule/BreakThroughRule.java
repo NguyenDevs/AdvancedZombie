@@ -81,7 +81,8 @@ public final class BreakThroughRule implements MovementRule {
                 continue;
             }
             List<Action> stepActions = actions == null ? List.of() : actions;
-            sink.accept(to, 1.0 + extraCost, stepActions);
+            double baseCost = actions == null ? 1.0 : RuleSupport.breakStepCost(1.0);
+            sink.accept(to, baseCost + extraCost, stepActions);
         }
     }
 }

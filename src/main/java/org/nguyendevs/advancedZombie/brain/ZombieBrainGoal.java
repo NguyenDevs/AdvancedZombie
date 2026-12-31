@@ -32,7 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class ZombieBrainGoal implements Goal<Zombie> {
 
-    private static final double WALK_ARRIVE_SQ = 1.0;
+    private static final double WALK_ARRIVE_SQ = 2.25;
     private static final double PUSHED_AWAY_SQ = 4.0;
 
     private final ZombieGoalManager manager;
@@ -95,7 +95,15 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         WorldView view = new BukkitWorldView(world);
         PathResult result = planner.plan(view, start, goal, rules, global.maxNodes());
         if (result.path().isEmpty()) {
-            return false;
+            List<Action> fallback = manager.abilities().fallbackBreakActions(abilityContext, target);
+            if (fallback.isEmpty()) {
+                return false;
+            }
+            this.stand = start;
+            this.pendingActions = new ArrayDeque<>(fallback);
+            this.targetId = target.getUniqueId();
+            this.memory = targetId;
+            return true;
         }
         Optional<PathStep> blocking = result.path().map(Path::firstStepWithActions).orElse(Optional.empty());
         if (blocking.isEmpty()) {
@@ -119,7 +127,9 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         if (pendingActions == null && currentAction == null) {
             return false;
         }
-        Player target = targetId == null ? null : Bukkit.getPlayer(targetId);
+        LivingEntity target = targetId == null
+                ? null
+                : Bukkit.getEntity(targetId) instanceof LivingEntity living ? living : null;
         double maxSq = config.breakBlock().maxTargetDistance() * config.breakBlock().maxTargetDistance();
         return isHuntable(target) && inRange(target, maxSq);
     }
@@ -145,7 +155,9 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             fail(global);
             return;
         }
-        Player target = targetId == null ? null : Bukkit.getPlayer(targetId);
+        LivingEntity target = targetId == null
+                ? null
+                : Bukkit.getEntity(targetId) instanceof LivingEntity living ? living : null;
         double maxSq = config.breakBlock().maxTargetDistance() * config.breakBlock().maxTargetDistance();
         if (!isHuntable(target) || !inRange(target, maxSq)) {
             fail(global);
@@ -254,29 +266,42 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
     private LivingEntity findTarget(ConfigBundle config, int now) {
         double max = config.breakBlock().maxTargetDistance();
         double maxSq = max * max;
-        LivingEntity current = zombie.getTarget();
-        if (current instanceof Player player) {
-            if (isHuntable(player) && inRange(player, maxSq)) {
-                memory = player.getUniqueId();
-                return player;
+        if (now >= nextTargetSearch) {
+            nextTargetSearch = now + config.global().targetSearchIntervalTicks();
+            Player scanned = scanNearestPlayer(maxSq);
+            if (scanned != null) {
+                memory = scanned.getUniqueId();
+                if (zombie.getTarget() != scanned) {
+                    zombie.setTarget(scanned);
+                }
+                return scanned;
             }
+        }
+
+        LivingEntity current = zombie.getTarget();
+        if (isHuntable(current) && inRange(current, maxSq)) {
+            memory = current.getUniqueId();
+            return current;
+        }
+        if (current != null) {
             zombie.setTarget(null);
         }
 
-        Player remembered = memory == null ? null : Bukkit.getPlayer(memory);
-        if (remembered != null && isHuntable(remembered) && inRange(remembered, maxSq)) {
+        LivingEntity remembered = null;
+        if (memory != null) {
+            remembered = Bukkit.getEntity(memory) instanceof LivingEntity living ? living : null;
+        }
+        if (isHuntable(remembered) && inRange(remembered, maxSq)) {
             if (zombie.getTarget() != remembered) {
                 zombie.setTarget(remembered);
             }
             return remembered;
         }
         memory = null;
+        return null;
+    }
 
-        if (now < nextTargetSearch) {
-            return null;
-        }
-        int interval = config.global().targetSearchIntervalTicks();
-        nextTargetSearch = now + interval;
+    private Player scanNearestPlayer(double maxSq) {
         Player best = null;
         double bestDistance = Double.MAX_VALUE;
         for (Player player : zombie.getWorld().getPlayers()) {
@@ -289,23 +314,25 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
                 best = player;
             }
         }
-        if (best != null) {
-            memory = best.getUniqueId();
-            zombie.setTarget(best);
-        }
         return best;
     }
 
-    private boolean inRange(Player player, double maxSq) {
-        return player.getWorld().equals(zombie.getWorld())
-                && player.getLocation().distanceSquared(zombie.getLocation()) <= maxSq;
+    private boolean inRange(LivingEntity target, double maxSq) {
+        return target.getWorld().equals(zombie.getWorld())
+                && target.getLocation().distanceSquared(zombie.getLocation()) <= maxSq;
     }
 
-    private static boolean isHuntable(Player player) {
-        if (player == null || !player.isOnline() || player.isDead()) {
+    private static boolean isHuntable(LivingEntity target) {
+        if (target == null || !target.isValid() || target.isDead()) {
             return false;
         }
-        GameMode mode = player.getGameMode();
-        return mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE;
+        if (target instanceof Player player) {
+            if (!player.isOnline()) {
+                return false;
+            }
+            GameMode mode = player.getGameMode();
+            return mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE;
+        }
+        return true;
     }
 }

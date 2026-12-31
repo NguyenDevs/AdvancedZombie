@@ -7,8 +7,13 @@ import org.nguyendevs.advancedZombie.path.Pos;
 final class RuleSupport {
 
     static final int[][] DIRECTIONS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    private static final double BREAK_STEP_DISCOUNT = 0.05;
 
     private RuleSupport() {
+    }
+
+    static double breakStepCost(double baseCost) {
+        return Math.max(0.05, baseCost - BREAK_STEP_DISCOUNT);
     }
 
     static boolean isLoaded(PathSearchContext context, Pos pos) {

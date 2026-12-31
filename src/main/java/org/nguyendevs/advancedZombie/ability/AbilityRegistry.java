@@ -4,6 +4,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.nguyendevs.advancedZombie.action.Action;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.path.MovementRule;
@@ -46,6 +47,18 @@ public final class AbilityRegistry {
             }
         }
         return rules;
+    }
+
+    public List<Action> fallbackBreakActions(AbilityContext context, LivingEntity target) {
+        for (Ability ability : abilities) {
+            if (ability instanceof Ability.FallbackBreak hook) {
+                List<Action> actions = hook.fallbackBreakActions(context, target);
+                if (!actions.isEmpty()) {
+                    return actions;
+                }
+            }
+        }
+        return List.of();
     }
 
     public void fireSpawn(AbilityContext context) {

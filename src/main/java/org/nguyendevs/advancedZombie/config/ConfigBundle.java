@@ -10,6 +10,7 @@ public final class ConfigBundle {
     private final TankyMonstersConfig tankyMonsters;
     private final ArmorPiercingConfig armorPiercing;
     private final SilverfishSummonConfig silverfishSummon;
+    private final ZombieAttributesConfig zombieAttributes;
 
     ConfigBundle(
             GlobalConfig global,
@@ -19,7 +20,8 @@ public final class ConfigBundle {
             MobCriticalStrikesConfig mobCriticalStrikes,
             TankyMonstersConfig tankyMonsters,
             ArmorPiercingConfig armorPiercing,
-            SilverfishSummonConfig silverfishSummon
+            SilverfishSummonConfig silverfishSummon,
+            ZombieAttributesConfig zombieAttributes
     ) {
         this.global = global;
         this.breakBlock = breakBlock;
@@ -29,6 +31,7 @@ public final class ConfigBundle {
         this.tankyMonsters = tankyMonsters;
         this.armorPiercing = armorPiercing;
         this.silverfishSummon = silverfishSummon;
+        this.zombieAttributes = zombieAttributes;
     }
 
     public GlobalConfig global() {
@@ -63,8 +66,13 @@ public final class ConfigBundle {
         return silverfishSummon;
     }
 
+    public ZombieAttributesConfig zombieAttributes() {
+        return zombieAttributes;
+    }
+
     public boolean featureEnabled(String featureId) {
         return switch (featureId) {
+            case FeatureIds.ZOMBIE_ATTRIBUTES -> zombieAttributes.enabled();
             case FeatureIds.BREAK_BLOCK -> breakBlock.enabled();
             case FeatureIds.UNDEAD_RAGE -> undeadRage.enabled();
             case FeatureIds.FORCE_OF_THE_UNDEAD -> forceOfUndead.enabled();

@@ -6,7 +6,8 @@ import org.nguyendevs.advancedZombie.config.FeatureIds;
  * Hardcoded GUI slot positions. Edit this enum to move items around.
  */
 public enum GuiSlots {
-    MAIN_FEATURES(10, 12, 14, 16, 29, 31, 33),
+    MAIN_FEATURES(4, 10, 12, 14, 16, 29, 31, 33),
+    FEATURE_ZOMBIE_ATTRIBUTES(4, 10, 11, 12, 19, 20, 21, 29, 30),
     FEATURE_BREAK_BLOCK(4, 11, 13, 15, 20, 22, 24, 29, 31, 33, 39, 41),
     FEATURE_UNDEAD_RAGE(4, 20, 22, 24),
     FEATURE_FORCE_OF_THE_UNDEAD(4, 22),
@@ -44,6 +45,7 @@ public enum GuiSlots {
             return FEATURE_DEFAULT;
         }
         return switch (featureId) {
+            case FeatureIds.ZOMBIE_ATTRIBUTES -> FEATURE_ZOMBIE_ATTRIBUTES;
             case FeatureIds.BREAK_BLOCK -> FEATURE_BREAK_BLOCK;
             case FeatureIds.UNDEAD_RAGE -> FEATURE_UNDEAD_RAGE;
             case FeatureIds.FORCE_OF_THE_UNDEAD -> FEATURE_FORCE_OF_THE_UNDEAD;

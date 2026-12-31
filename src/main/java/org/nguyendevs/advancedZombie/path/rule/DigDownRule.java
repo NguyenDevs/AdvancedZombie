@@ -54,6 +54,6 @@ public final class DigDownRule implements MovementRule {
             return;
         }
         Action action = actionFactory.create(to, block, ticks);
-        sink.accept(to, 1.0 + ticks * breakPenalty, List.of(action));
+        sink.accept(to, RuleSupport.breakStepCost(1.0) + ticks * breakPenalty, List.of(action));
     }
 }

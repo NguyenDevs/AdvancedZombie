@@ -1,0 +1,13 @@
+# Enable customizable default attributes for spawned zombies.
+enabled: true
+# Attribute base values applied to every spawned zombie.
+attributes:
+  MAX_HEALTH: 20.0
+  FOLLOW_RANGE: 35.0
+  MOVEMENT_SPEED: 0.23
+  ATTACK_DAMAGE: 3.0
+  ARMOR: 2.0
+  ARMOR_TOUGHNESS: 0.0
+  KNOCKBACK_RESISTANCE: 0.0
+  # Vanilla randomizes this between 0.0 and 0.1 per zombie; 0.05 is the average.
+  SPAWN_REINFORCEMENTS: 0.05

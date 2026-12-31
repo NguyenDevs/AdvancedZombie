@@ -1,8 +1,10 @@
 package org.nguyendevs.advancedZombie.gui.schema;
 
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.potion.PotionEffectType;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
+import org.nguyendevs.advancedZombie.config.ZombieAttributesConfig;
 
 import java.util.List;
 import java.util.Locale;
@@ -70,6 +72,58 @@ public final class ConfigValidators {
                 double number = Double.parseDouble(String.valueOf(entry.getValue()));
                 if (!Double.isFinite(number) || number <= 0.0) {
                     return "validation.positive-number";
+                }
+            } catch (NumberFormatException exception) {
+                return "validation.number";
+            }
+        }
+        return null;
+    }
+
+    public static String toolChanceMap(Object value) {
+        Map<?, ?> map = (Map<?, ?>) value;
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String name = String.valueOf(entry.getKey()).trim();
+            if (name.isEmpty()) {
+                return "validation.empty-key";
+            }
+            Material material = Material.matchMaterial(name);
+            if (material == null || !material.isItem()) {
+                return "validation.unknown-item";
+            }
+            String materialName = material.name();
+            if (!materialName.endsWith("_PICKAXE")
+                    && !materialName.endsWith("_SHOVEL")
+                    && !materialName.endsWith("_AXE")) {
+                return "validation.not-tool";
+            }
+            try {
+                double number = Double.parseDouble(String.valueOf(entry.getValue()));
+                if (!Double.isFinite(number) || number <= 0.0) {
+                    return "validation.positive-number";
+                }
+            } catch (NumberFormatException exception) {
+                return "validation.number";
+            }
+        }
+        return null;
+    }
+
+    public static String attributeMap(Object value) {
+        Map<?, ?> map = (Map<?, ?>) value;
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String name = String.valueOf(entry.getKey()).trim();
+            if (name.isEmpty()) {
+                return "validation.empty-key";
+            }
+            Attribute attribute = ZombieAttributesConfig.parseAttribute(name);
+            if (attribute == null) {
+                return "validation.unknown-attribute";
+            }
+            try {
+                double number = Double.parseDouble(String.valueOf(entry.getValue()));
+                if (!Double.isFinite(number) || number < 0.0) {
+                    return "validation.non-negative-number";
                 }
             } catch (NumberFormatException exception) {
                 return "validation.number";

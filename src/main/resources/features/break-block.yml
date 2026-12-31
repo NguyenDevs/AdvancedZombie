@@ -10,7 +10,29 @@ hardness-multiplier: 1.5
 speed-factor: 0.25
 min-ticks: 5.0
 # Extra A* cost per break tick. Very small values make zombies prefer breaking through the shortest route.
-break-path-penalty: 0.001
+break-path-penalty: 0.0001
+# Chance in percent that a spawned zombie receives a tool.
+tool-chance-percent: 100.0
+# Relative selection weight for each tool material when choosing a spawn tool.
+tool-chances:
+  WOODEN_PICKAXE: 15.0
+  STONE_PICKAXE: 20.0
+  IRON_PICKAXE: 25.0
+  GOLDEN_PICKAXE: 5.0
+  DIAMOND_PICKAXE: 10.0
+  NETHERITE_PICKAXE: 2.0
+  WOODEN_SHOVEL: 4.0
+  STONE_SHOVEL: 4.0
+  IRON_SHOVEL: 4.0
+  GOLDEN_SHOVEL: 1.0
+  DIAMOND_SHOVEL: 2.0
+  NETHERITE_SHOVEL: 1.0
+  WOODEN_AXE: 3.0
+  STONE_AXE: 3.0
+  IRON_AXE: 3.0
+  GOLDEN_AXE: 1.0
+  DIAMOND_AXE: 2.0
+  NETHERITE_AXE: 1.0
 
 # Tools that can use the block breaking ability.
 allowed-tools:
@@ -46,36 +68,61 @@ tool-speeds:
 # Blocks breakable by pickaxes.
 pickaxe-blocks:
   - STONE
+  - STONE_BRICKS
+  - SMOOTH_STONE
   - COBBLESTONE
+  - MOSSY_COBBLESTONE
   - DEEPSLATE
+  - DEEPSLATE_BRICKS
+  - DEEPSLATE_TILES
   - COBBLED_DEEPSLATE
   - GRANITE
   - DIORITE
   - ANDESITE
+  - TUFF
+  - CALCITE
+  - DRIPSTONE_BLOCK
   - NETHERRACK
   - BLACKSTONE
+  - BASALT
   - SANDSTONE
   - RED_SANDSTONE
   - BRICKS
   - NETHER_BRICKS
   - END_STONE
   - TERRACOTTA
+  - GLASS
   - COAL_ORE
   - IRON_ORE
   - COPPER_ORE
+  - GOLD_ORE
+  - REDSTONE_ORE
+  - LAPIS_ORE
+  - DIAMOND_ORE
+  - EMERALD_ORE
   - IRON_BLOCK
   - COAL_BLOCK
+  - COPPER_BLOCK
+  - GOLD_BLOCK
+  - DIAMOND_BLOCK
 
 # Blocks breakable by shovels.
 shovel-blocks:
   - DIRT
+  - COARSE_DIRT
+  - ROOTED_DIRT
+  - DIRT_PATH
   - GRASS_BLOCK
   - PODZOL
+  - FARMLAND
+  - MUD
   - SAND
   - RED_SAND
   - GRAVEL
   - CLAY
+  - SNOW
   - SNOW_BLOCK
+  - MOSS_BLOCK
   - SOUL_SAND
   - SOUL_SOIL
 
@@ -83,6 +130,8 @@ shovel-blocks:
 axe-blocks:
   - OAK_LOG
   - OAK_PLANKS
+  - OAK_FENCE
+  - OAK_FENCE_GATE
   - BIRCH_LOG
   - BIRCH_PLANKS
   - SPRUCE_LOG
@@ -93,5 +142,8 @@ axe-blocks:
   - ACACIA_PLANKS
   - DARK_OAK_LOG
   - DARK_OAK_PLANKS
+  - MANGROVE_LOG
+  - MANGROVE_PLANKS
+  - CHERRY_LOG
+  - CHERRY_PLANKS
   - CRAFTING_TABLE
-  - OAK_FENCE

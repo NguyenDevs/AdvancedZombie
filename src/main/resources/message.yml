@@ -31,6 +31,35 @@ general:
     feature-description: "Enable or disable a feature"
 
 feature:
+  zombie-attributes:
+    name: "Zombie Attributes"
+    description: "Customize default attributes applied to every spawned zombie."
+    options:
+      attributes:
+        MAX_HEALTH:
+          label: "Max Health"
+          description: "Maximum health of spawned zombies."
+        FOLLOW_RANGE:
+          label: "Follow Range"
+          description: "Range at which zombies detect and chase targets."
+        MOVEMENT_SPEED:
+          label: "Movement Speed"
+          description: "Base movement speed of spawned zombies."
+        ATTACK_DAMAGE:
+          label: "Attack Damage"
+          description: "Base melee attack damage of spawned zombies."
+        ARMOR:
+          label: "Armor"
+          description: "Base armor value of spawned zombies."
+        ARMOR_TOUGHNESS:
+          label: "Armor Toughness"
+          description: "Base armor toughness of spawned zombies."
+        KNOCKBACK_RESISTANCE:
+          label: "Knockback Resistance"
+          description: "Base knockback resistance of spawned zombies (0-1)."
+        SPAWN_REINFORCEMENTS:
+          label: "Spawn Reinforcements"
+          description: "Chance for the zombie to spawn reinforcements when damaged (0-1)."
   break-block:
     name: "Break Block"
     description: "Zombies break blocks in the way to their target."
@@ -53,6 +82,12 @@ feature:
       break-path-penalty:
         label: "Break Path Penalty"
         description: "Extra A* cost per break tick; smaller values prioritize breaking through the shortest route."
+      tool-chance-percent:
+        label: "Tool Chance Percent"
+        description: "Chance in percent that a spawned zombie receives a tool."
+      tool-chances:
+        label: "Tool Chances"
+        description: "Relative selection weight for each tool material: KEY:VALUE."
       allowed-tools:
         label: "Allowed Tools"
         description: "Tool materials that can use this feature."
@@ -252,6 +287,8 @@ validation:
   map-format: "expected KEY:VALUE pairs separated by commas"
   map-duplicate: "duplicate key"
   unknown-material: "unknown block material"
+  unknown-attribute: "unknown attribute"
+  non-negative-number: "number must be >= 0"
   not-tool: "item is not a pickaxe, shovel or axe"
   unknown-effect: "unknown potion effect"
   amplifier-range: "amplifier must be 0-255"

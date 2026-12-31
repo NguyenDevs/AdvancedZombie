@@ -3,6 +3,7 @@ package org.nguyendevs.advancedZombie.message;
 import net.kyori.adventure.text.Component;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
+import org.nguyendevs.advancedZombie.config.ConfigMerger;
 
 import java.io.File;
 import java.io.IOException;
@@ -40,14 +41,25 @@ public final class MessageService {
         }
         defaultConfig = loadResource();
         userConfig = new YamlConfiguration();
+        userConfig.options().parseComments(true);
+        boolean loaded = false;
         if (file != null && file.isFile()) {
             try {
                 userConfig.load(file);
+                loaded = true;
             } catch (Exception exception) {
                 logger.warning("message.yml: failed to load: " + exception.getMessage());
             }
         } else {
             logger.warning("message.yml: file not found, using bundled defaults");
+        }
+        if (loaded && ConfigMerger.mergeMissing(defaultConfig, userConfig)) {
+            try {
+                userConfig.save(file);
+                logger.info("Added missing default keys to message.yml");
+            } catch (IOException exception) {
+                logger.warning("message.yml: failed to save missing default keys: " + exception.getMessage());
+            }
         }
         warnedKeys.clear();
         String prefixRaw = raw("prefix");
@@ -86,6 +98,7 @@ public final class MessageService {
 
     private YamlConfiguration loadResource() {
         YamlConfiguration yaml = new YamlConfiguration();
+        yaml.options().parseComments(true);
         InputStream stream = plugin.getResource("message.yml");
         if (stream == null) {
             logger.warning("Bundled message.yml resource missing");

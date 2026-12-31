@@ -44,5 +44,7 @@ class GuiSlotsTest {
         assertEquals(12, GuiSlots.FEATURE_SILVERFISH_SUMMON.slots().length);
         assertEquals(12, GuiSlots.FEATURE_BREAK_BLOCK.slots().length);
         assertEquals(11, GuiSlots.GENERAL_CONFIG.slots().length);
+        assertEquals(4, GuiSlots.MAIN_FEATURES.slots()[0]);
+        assertEquals(9, GuiSlots.FEATURE_ZOMBIE_ATTRIBUTES.slots().length);
     }
 }

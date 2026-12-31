@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Zombie;
+import org.bukkit.scheduler.BukkitTask;
 import org.nguyendevs.advancedZombie.AdvancedZombie;
 import org.nguyendevs.advancedZombie.ability.AbilityContext;
 import org.nguyendevs.advancedZombie.ability.AbilityRegistry;
@@ -29,6 +30,7 @@ public final class ZombieGoalManager {
     private final PlanningGate planningGate;
     private final Map<UUID, ZombieBrainGoal> goals = new HashMap<>();
     private ConfigBundle config;
+    private BukkitTask maintenanceTask;
 
     public ZombieGoalManager(
             AdvancedZombie plugin,
@@ -90,12 +92,43 @@ public final class ZombieGoalManager {
     }
 
     public void start() {
+        attachAllLoaded();
+        if (maintenanceTask == null) {
+            maintenanceTask = Bukkit.getScheduler().runTaskTimer(plugin, this::maintain, 20L, 20L);
+        }
+    }
+
+    private void attachAllLoaded() {
         for (World world : Bukkit.getWorlds()) {
             if (!config.global().isWorldEnabled(world.getName())) {
                 continue;
             }
             for (Zombie zombie : world.getEntitiesByClass(Zombie.class)) {
                 attachIfCandidate(zombie);
+            }
+        }
+    }
+
+    private void maintain() {
+        goals.entrySet().removeIf(entry -> {
+            ZombieBrainGoal goal = entry.getValue();
+            Zombie zombie = goal.zombie();
+            return !zombie.isValid() || zombie.isDead();
+        });
+        for (World world : Bukkit.getWorlds()) {
+            if (!config.global().isWorldEnabled(world.getName())) {
+                continue;
+            }
+            for (Zombie zombie : world.getEntitiesByClass(Zombie.class)) {
+                if (!isActiveZombie(zombie)) {
+                    continue;
+                }
+                if (goals.get(zombie.getUniqueId()) == null
+                        || !Bukkit.getMobGoals().hasGoal(zombie, key)) {
+                    attach(zombie);
+                } else {
+                    abilities.fireSpawn(context(zombie));
+                }
             }
         }
     }
@@ -119,7 +152,7 @@ public final class ZombieGoalManager {
             Bukkit.getMobGoals().removeGoal(zombie, key);
         }
         ZombieBrainGoal goal = new ZombieBrainGoal(this, zombie, key);
-        Bukkit.getMobGoals().addGoal(zombie, 1, goal);
+        Bukkit.getMobGoals().addGoal(zombie, 0, goal);
         goals.put(id, goal);
         abilities.fireSpawn(context(zombie));
     }
@@ -170,6 +203,10 @@ public final class ZombieGoalManager {
     }
 
     public void shutdown() {
+        if (maintenanceTask != null) {
+            maintenanceTask.cancel();
+            maintenanceTask = null;
+        }
         List<ZombieBrainGoal> snapshot = new ArrayList<>(goals.values());
         goals.clear();
         for (ZombieBrainGoal goal : snapshot) {

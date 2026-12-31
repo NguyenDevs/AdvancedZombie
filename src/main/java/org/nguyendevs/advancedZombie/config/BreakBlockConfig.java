@@ -5,6 +5,7 @@ import org.bukkit.Material;
 import java.util.Map;
 import java.util.Set;
 
+
 public final class BreakBlockConfig {
 
     private final boolean enabled;
@@ -14,7 +15,9 @@ public final class BreakBlockConfig {
     private final double speedFactor;
     private final double minTicks;
     private final double breakPathPenalty;
+    private final double toolChancePercent;
     private final Map<Material, ToolProfile> tools;
+    private final Map<Material, Double> toolChances;
 
     BreakBlockConfig(
             boolean enabled,
@@ -24,7 +27,9 @@ public final class BreakBlockConfig {
             double speedFactor,
             double minTicks,
             double breakPathPenalty,
-            Map<Material, ToolProfile> tools
+            double toolChancePercent,
+            Map<Material, ToolProfile> tools,
+            Map<Material, Double> toolChances
     ) {
         this.enabled = enabled;
         this.maxTargetDistance = maxTargetDistance;
@@ -33,7 +38,9 @@ public final class BreakBlockConfig {
         this.speedFactor = speedFactor;
         this.minTicks = minTicks;
         this.breakPathPenalty = breakPathPenalty;
+        this.toolChancePercent = toolChancePercent;
         this.tools = Map.copyOf(tools);
+        this.toolChances = Map.copyOf(toolChances);
     }
 
     public boolean enabled() {
@@ -64,6 +71,10 @@ public final class BreakBlockConfig {
         return breakPathPenalty;
     }
 
+    public double toolChancePercent() {
+        return toolChancePercent;
+    }
+
     public ToolProfile toolProfile(Material material) {
         return tools.get(material);
     }
@@ -72,12 +83,20 @@ public final class BreakBlockConfig {
         return tools.keySet();
     }
 
+    public Map<Material, Double> toolChances() {
+        return toolChances;
+    }
+
     public double breakTicks(ToolProfile tool, Material block) {
         return breakTicks(tool, block.getHardness());
     }
 
     public double breakTicks(ToolProfile tool, double hardness) {
-        double raw = hardness * hardnessMultiplier * 20.0 / tool.speed() * speedFactor;
+        return breakTicks(hardness, tool.speed());
+    }
+
+    public double breakTicks(double hardness, double speed) {
+        double raw = hardness * hardnessMultiplier * 20.0 / speed * speedFactor;
         return Math.max(minTicks, raw);
     }
 }

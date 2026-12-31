@@ -16,6 +16,7 @@ import org.nguyendevs.advancedZombie.ability.SilverfishSummonAbility;
 import org.nguyendevs.advancedZombie.ability.TankyMonstersAbility;
 import org.nguyendevs.advancedZombie.ability.UndeadRageAbility;
 import org.nguyendevs.advancedZombie.ability.WalkAbility;
+import org.nguyendevs.advancedZombie.ability.ZombieAttributesAbility;
 import org.nguyendevs.advancedZombie.brain.AbilityListener;
 import org.nguyendevs.advancedZombie.brain.PlanningGate;
 import org.nguyendevs.advancedZombie.brain.ZombieGoalManager;
@@ -74,6 +75,7 @@ public final class AdvancedZombie extends JavaPlugin {
         GoalKey<Zombie> goalKey = GoalKey.of(Zombie.class, new NamespacedKey(this, "zombie_brain"));
         AbilityRegistry abilities = new AbilityRegistry(List.of(
                 new WalkAbility(),
+                new ZombieAttributesAbility(),
                 new BreakBlockAbility(),
                 new UndeadRageAbility(),
                 new ForceOfUndeadAbility(),

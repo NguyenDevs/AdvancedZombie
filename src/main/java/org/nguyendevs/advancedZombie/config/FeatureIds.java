@@ -12,8 +12,10 @@ public final class FeatureIds {
     public static final String TANKY_MONSTERS = "tanky-monsters";
     public static final String ARMOR_PIERCING = "armor-piercing";
     public static final String SILVERFISH_SUMMON = "silverfish-summon";
+    public static final String ZOMBIE_ATTRIBUTES = "zombie-attributes";
 
     public static final List<String> ALL = List.of(
+            ZOMBIE_ATTRIBUTES,
             BREAK_BLOCK,
             UNDEAD_RAGE,
             FORCE_OF_THE_UNDEAD,

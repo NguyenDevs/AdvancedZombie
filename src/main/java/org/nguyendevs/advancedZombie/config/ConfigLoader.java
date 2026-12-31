@@ -1,6 +1,7 @@
 package org.nguyendevs.advancedZombie.config;
 
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.potion.PotionEffectType;
@@ -66,6 +67,7 @@ public final class ConfigLoader {
         double speedFactor = positiveDouble(config, "speed-factor", "speed-factor");
         double minTicks = positiveDouble(config, "min-ticks", "min-ticks");
         double breakPathPenalty = positiveDouble(config, "break-path-penalty", "break-path-penalty");
+        double toolChancePercent = percent(config, "tool-chance-percent", "tool-chance-percent");
 
         EnumMap<ToolCategory, EnumSet<Material>> categoryBlocks = new EnumMap<>(ToolCategory.class);
         for (ToolCategory category : ToolCategory.values()) {
@@ -108,6 +110,27 @@ public final class ConfigLoader {
             tools.put(material, new ToolProfile(material, category, speed, categoryBlocks.get(category)));
         }
 
+        ConfigurationSection chancesSection = requireSection(config, "tool-chances", "tool-chances");
+        Map<Material, Double> rawChances = new EnumMap<>(Material.class);
+        for (String key : chancesSection.getKeys(false)) {
+            double chance = positiveDouble(chancesSection, key, "tool-chances." + key);
+            Material material = Material.matchMaterial(key.trim().toUpperCase(Locale.ROOT));
+            if (material == null || !material.isItem()) {
+                throw new ConfigException("tool-chances: unknown tool material '" + key + "'");
+            }
+            if (ToolCategory.of(material) == null) {
+                throw new ConfigException("tool-chances: '" + key + "' is not a pickaxe, shovel or axe");
+            }
+            rawChances.put(material, chance);
+        }
+        Map<Material, Double> toolChances = new EnumMap<>(Material.class);
+        for (Material tool : tools.keySet()) {
+            Double chance = rawChances.get(tool);
+            if (chance != null) {
+                toolChances.put(tool, chance);
+            }
+        }
+
         return new BreakBlockConfig(
                 enabled,
                 maxTargetDistance,
@@ -116,8 +139,29 @@ public final class ConfigLoader {
                 speedFactor,
                 minTicks,
                 breakPathPenalty,
-                tools
+                toolChancePercent,
+                tools,
+                toolChances
         );
+    }
+
+    public static ZombieAttributesConfig loadZombieAttributes(FileConfiguration config) {
+        boolean enabled = requireBoolean(config, "enabled", "enabled");
+        ConfigurationSection attributesSection = requireSection(config, "attributes", "attributes");
+        Map<Attribute, Double> attributes = new LinkedHashMap<>();
+        Set<String> seen = new HashSet<>();
+        for (String key : attributesSection.getKeys(false)) {
+            Attribute attribute = ZombieAttributesConfig.parseAttribute(key);
+            if (attribute == null) {
+                throw new ConfigException("attributes: unknown attribute '" + key + "'");
+            }
+            if (!seen.add(attribute.getKey().toString())) {
+                throw new ConfigException("attributes: duplicate attribute '" + key + "'");
+            }
+            double value = nonNegativeDouble(attributesSection, key, "attributes." + key);
+            attributes.put(attribute, value);
+        }
+        return new ZombieAttributesConfig(enabled, attributes);
     }
 
     public static UndeadRageConfig loadUndeadRage(FileConfiguration config) {
@@ -192,6 +236,7 @@ public final class ConfigLoader {
 
     public static void validateFeature(String featureId, FileConfiguration config) {
         switch (featureId) {
+            case FeatureIds.ZOMBIE_ATTRIBUTES -> loadZombieAttributes(config);
             case FeatureIds.BREAK_BLOCK -> loadBreakBlock(config);
             case FeatureIds.UNDEAD_RAGE -> loadUndeadRage(config);
             case FeatureIds.FORCE_OF_THE_UNDEAD -> loadForceOfUndead(config);
