@@ -1,5 +1,6 @@
 package org.nguyendevs.advancedZombie.sound;
 
+import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -21,7 +22,14 @@ public enum SoundEffect {
     COMMAND_RELOAD(Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.2f),
     COMMAND_SYNTAX_ERROR(Sound.ENTITY_VILLAGER_NO, 0.7f, 0.9f),
     COMMAND_ERROR(Sound.ENTITY_ITEM_BREAK, 0.6f, 0.8f),
-    PERMISSION_DENIED(Sound.ENTITY_VILLAGER_NO, 0.9f, 0.6f);
+    PERMISSION_DENIED(Sound.ENTITY_VILLAGER_NO, 0.9f, 0.6f),
+    UNDEAD_RAGE(Sound.ENTITY_ZOMBIE_VILLAGER_AMBIENT, 0.8f, 0.7f),
+    FORCE_OF_THE_UNDEAD(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, 1.2f),
+    MOB_CRITICAL_STRIKE(Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.0f, 1.0f),
+    ARMOR_PIERCING(Sound.ENTITY_ITEM_BREAK, 0.9f, 0.8f),
+    TANKY_MONSTERS(Sound.ITEM_SHIELD_BLOCK, 0.8f, 0.8f),
+    SILVERFISH_SUMMON(Sound.ENTITY_SILVERFISH_AMBIENT, 0.9f, 0.8f),
+    SILVERFISH_DEBUFF(Sound.ENTITY_SILVERFISH_HURT, 0.8f, 1.2f);
 
     private final Sound sound;
     private final float volume;
@@ -53,5 +61,11 @@ public enum SoundEffect {
 
     public void play(Player player) {
         player.playSound(player.getLocation(), sound, volume, pitch);
+    }
+
+    public void play(Location location) {
+        if (location.getWorld() != null) {
+            location.getWorld().playSound(location, sound, volume, pitch);
+        }
     }
 }

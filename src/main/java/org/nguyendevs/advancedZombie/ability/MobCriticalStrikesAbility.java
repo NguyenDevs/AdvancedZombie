@@ -1,11 +1,14 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.MobCriticalStrikesConfig;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+import org.nguyendevs.advancedZombie.sound.SoundEffect;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -47,5 +50,12 @@ public final class MobCriticalStrikesAbility implements Ability, Ability.Attack 
             return;
         }
         attack.applyCritical(config.damagePercent());
+        Location location = attack.target().getLocation()
+                .add(0.0, attack.target().getHeight() * 0.55, 0.0);
+        attack.target().getWorld().spawnParticle(
+                Particle.CRIT, location, 24, 0.35, 0.45, 0.35, 0.1);
+        attack.target().getWorld().spawnParticle(
+                Particle.ENCHANTED_HIT, location, 8, 0.25, 0.3, 0.25, 0.05);
+        SoundEffect.MOB_CRITICAL_STRIKE.play(location);
     }
 }

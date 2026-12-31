@@ -2,6 +2,7 @@ package org.nguyendevs.advancedZombie.ability;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Silverfish;
@@ -18,6 +19,7 @@ import org.nguyendevs.advancedZombie.gui.schema.ConfigValidators;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.gui.schema.MapValueType;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+import org.nguyendevs.advancedZombie.sound.SoundEffect;
 
 import java.util.List;
 import java.util.Map;
@@ -83,6 +85,9 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
         Zombie zombie = context.zombie();
         World world = zombie.getWorld();
         Location location = zombie.getLocation();
+        Location center = location.clone().add(0.0, 0.5, 0.0);
+        world.spawnParticle(Particle.SMOKE, center, 24, 0.4, 0.3, 0.4, 0.05);
+        SoundEffect.SILVERFISH_SUMMON.play(center);
         for (int i = 0; i < count; i++) {
             world.spawn(location, Silverfish.class, silverfish ->
                     silverfish.getPersistentDataContainer().set(
@@ -118,5 +123,8 @@ public final class SilverfishSummonAbility implements Ability, Ability.Death, Ab
         for (Map.Entry<PotionEffectType, Integer> entry : config.debuffEffects().entrySet()) {
             victim.addPotionEffect(new PotionEffect(entry.getKey(), ticks, entry.getValue()));
         }
+        Location location = victim.getLocation().add(0.0, victim.getHeight() * 0.55, 0.0);
+        victim.getWorld().spawnParticle(Particle.WITCH, location, 12, 0.3, 0.4, 0.3, 0.05);
+        SoundEffect.SILVERFISH_DEBUFF.play(location);
     }
 }

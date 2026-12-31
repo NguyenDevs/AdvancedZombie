@@ -1,6 +1,9 @@
 package org.nguyendevs.advancedZombie.ability;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -14,6 +17,7 @@ import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.UndeadRageConfig;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+import org.nguyendevs.advancedZombie.sound.SoundEffect;
 import org.bukkit.Material;
 import java.util.List;
 
@@ -64,7 +68,12 @@ public final class UndeadRageAbility
         }
         long expiresAt = (long) context.currentTick() + UndeadRageMath.durationTicks(config.durationSeconds());
         applyModifiers(context.services(), zombie, config);
-        activeUntil.put(zombie.getUniqueId(), expiresAt);
+        Long previous = activeUntil.put(zombie.getUniqueId(), expiresAt);
+        if (previous == null || !UndeadRageMath.isActive(previous, context.currentTick())) {
+            Location head = zombie.getLocation().add(0.0, zombie.getHeight() + 0.25, 0.0);
+            zombie.getWorld().spawnParticle(Particle.ANGRY_VILLAGER, head, 6, 0.35, 0.25, 0.35, 0.0);
+            SoundEffect.UNDEAD_RAGE.play(zombie.getLocation());
+        }
     }
 
     @Override
@@ -81,10 +90,13 @@ public final class UndeadRageAbility
         Iterator<Map.Entry<UUID, Long>> iterator = activeUntil.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, Long> entry = iterator.next();
+            Entity entity = Bukkit.getEntity(entry.getKey());
             if (UndeadRageMath.isActive(entry.getValue(), now)) {
+                if (now % 4 == 0 && entity instanceof Zombie zombie && zombie.isValid()) {
+                    spawnAura(zombie, now);
+                }
                 continue;
             }
-            Entity entity = Bukkit.getEntity(entry.getKey());
             if (entity instanceof Zombie zombie && zombie.isValid()) {
                 removeModifiers(services, zombie);
             }
@@ -111,6 +123,23 @@ public final class UndeadRageAbility
             }
         }
         activeUntil.clear();
+    }
+
+    private void spawnAura(Zombie zombie, int now) {
+        World world = zombie.getWorld();
+        Location base = zombie.getLocation();
+        Location head = base.clone().add(0.0, zombie.getHeight() + 0.25, 0.0);
+        world.spawnParticle(Particle.ANGRY_VILLAGER, head, 2, 0.25, 0.15, 0.25, 0.0);
+        double angle = now * 0.35;
+        for (int i = 0; i < 6; i++) {
+            double a = angle + i * (Math.PI / 3.0);
+            Location point = base.clone().add(
+                    Math.cos(a) * 0.45,
+                    zombie.getHeight() + 0.1,
+                    Math.sin(a) * 0.45
+            );
+            world.spawnParticle(Particle.SMOKE, point, 1, 0.0, 0.0, 0.0, 0.0);
+        }
     }
 
     private void applyModifiers(AbilityServices services, Zombie zombie, UndeadRageConfig config) {

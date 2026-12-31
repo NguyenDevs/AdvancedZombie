@@ -1,13 +1,16 @@
 package org.nguyendevs.advancedZombie.ability;
 
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.nguyendevs.advancedZombie.combat.AttackContext;
 import org.nguyendevs.advancedZombie.config.ArmorPiercingConfig;
 import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+import org.nguyendevs.advancedZombie.sound.SoundEffect;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -68,5 +71,11 @@ public final class ArmorPiercingAbility implements Ability, Ability.Attack {
             return;
         }
         attack.applyArmorPiercing(config.healthPercent(), config.leaveHealth());
+        Location location = player.getLocation().add(0.0, player.getHeight() * 0.6, 0.0);
+        player.getWorld().spawnParticle(
+                Particle.CRIT, location, 18, 0.3, 0.5, 0.3, 0.1);
+        player.getWorld().spawnParticle(
+                Particle.DAMAGE_INDICATOR, location, 6, 0.2, 0.2, 0.2, 0.1);
+        SoundEffect.ARMOR_PIERCING.play(location);
     }
 }

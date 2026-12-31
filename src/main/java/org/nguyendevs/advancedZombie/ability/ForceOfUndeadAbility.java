@@ -1,7 +1,9 @@
 package org.nguyendevs.advancedZombie.ability;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -11,6 +13,7 @@ import org.nguyendevs.advancedZombie.config.FeatureIds;
 import org.nguyendevs.advancedZombie.config.ForceOfUndeadConfig;
 import org.nguyendevs.advancedZombie.gui.schema.FeatureSchema;
 import org.nguyendevs.advancedZombie.gui.schema.OptionSchema;
+import org.nguyendevs.advancedZombie.sound.SoundEffect;
 
 import java.util.List;
 
@@ -55,6 +58,13 @@ public final class ForceOfUndeadAbility implements Ability, Ability.Spawn, Abili
                 CombatMath.scalarModifier(config.damageBonusPercent()),
                 AttributeModifier.Operation.ADD_SCALAR
         ));
+        Zombie zombie = context.zombie();
+        if (zombie.getTicksLived() <= 40) {
+            Location location = zombie.getLocation().add(0.0, zombie.getHeight() * 0.55, 0.0);
+            zombie.getWorld().spawnParticle(
+                    Particle.ENCHANTED_HIT, location, 16, 0.35, 0.5, 0.35, 0.05);
+            SoundEffect.FORCE_OF_THE_UNDEAD.play(location);
+        }
     }
 
     @Override
