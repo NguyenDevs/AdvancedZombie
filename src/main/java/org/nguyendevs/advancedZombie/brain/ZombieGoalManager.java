@@ -82,7 +82,11 @@ public final class ZombieGoalManager {
 
     public boolean isActiveZombie(Zombie zombie) {
         return zombie.isValid() && !zombie.isDead()
-                && config.global().isWorldEnabled(zombie.getWorld().getName());
+                && isWorldEnabled(zombie);
+    }
+
+    public boolean isWorldEnabled(Zombie zombie) {
+        return config.global().isWorldEnabled(zombie.getWorld().getName());
     }
 
     public void start() {

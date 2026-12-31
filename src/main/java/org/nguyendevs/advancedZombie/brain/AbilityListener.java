@@ -47,7 +47,7 @@ public final class AbilityListener implements Listener {
         if (!(event.getEntity() instanceof Zombie zombie)) {
             return;
         }
-        if (manager.isActiveZombie(zombie)) {
+        if (manager.isWorldEnabled(zombie)) {
             manager.abilities().fireDeath(manager.context(zombie), event);
         }
         manager.clearAbilities(zombie);
