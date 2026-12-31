@@ -41,6 +41,9 @@ public final class BreakSupportRule implements MovementRule {
     @Override
     public void expand(PathSearchContext context, Pos from, StepSink sink) {
         Pos goal = context.goal();
+        if (!context.block(goal).passable()) {
+            return;
+        }
         Pos support = goal.down();
         if (!RuleSupport.isLoaded(context, support)) {
             return;
@@ -51,6 +54,9 @@ public final class BreakSupportRule implements MovementRule {
         int horizontal = dx + dz;
         int distance = horizontal + dy;
         if (horizontal > 2 || dy > 2 || distance > maxReach) {
+            return;
+        }
+        if (support.y() <= from.y() && horizontal > 1) {
             return;
         }
         BlockSnapshot block = context.block(support);

@@ -48,6 +48,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
     private Deque<Action> pendingActions;
     private Action currentAction;
     private int walkStartTick;
+    private int nextMoveTick;
 
     public ZombieBrainGoal(ZombieGoalManager manager, Zombie zombie, GoalKey<Zombie> key) {
         this.manager = manager;
@@ -137,6 +138,7 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
     @Override
     public void start() {
         walkStartTick = Bukkit.getCurrentTick();
+        nextMoveTick = 0;
         currentAction = null;
     }
 
@@ -199,9 +201,13 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
                     fail(global);
                     return;
                 }
-                zombie.getPathfinder().moveTo(standCenter, 1.0);
+                if (now >= nextMoveTick || !zombie.getPathfinder().hasPath()) {
+                    zombie.getPathfinder().moveTo(standCenter, 1.0);
+                    nextMoveTick = now + 10;
+                }
                 return;
             }
+            zombie.getPathfinder().stopPathfinding();
             Action next = pendingActions.poll();
             if (next == null) {
                 continue;

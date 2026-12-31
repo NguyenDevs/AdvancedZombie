@@ -72,6 +72,8 @@ public final class BreakBlockAction implements Action {
         started = true;
         startTick = currentTick.getAsInt();
         lastEffect = startTick - 4;
+        zombie.getPathfinder().stopPathfinding();
+        zombie.lookAt(block.getLocation().add(0.5, 0.5, 0.5));
         return Result.RUNNING;
     }
 

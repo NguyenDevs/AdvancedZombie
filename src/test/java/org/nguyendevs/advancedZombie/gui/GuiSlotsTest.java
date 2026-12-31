@@ -42,7 +42,7 @@ class GuiSlotsTest {
         assertTrue(GuiSlots.MAIN_FEATURES.slots().length >= FeatureIds.ALL.size());
         assertEquals(3, GuiSlots.FEATURE_TANKY_MONSTERS.slots().length);
         assertEquals(12, GuiSlots.FEATURE_SILVERFISH_SUMMON.slots().length);
-        assertEquals(12, GuiSlots.FEATURE_BREAK_BLOCK.slots().length);
+        assertEquals(14, GuiSlots.FEATURE_BREAK_BLOCK.slots().length);
         assertEquals(11, GuiSlots.GENERAL_CONFIG.slots().length);
         assertEquals(4, GuiSlots.MAIN_FEATURES.slots()[0]);
         assertEquals(9, GuiSlots.FEATURE_ZOMBIE_ATTRIBUTES.slots().length);

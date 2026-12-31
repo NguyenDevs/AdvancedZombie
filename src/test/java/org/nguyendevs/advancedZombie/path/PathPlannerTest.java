@@ -95,6 +95,16 @@ class PathPlannerTest {
     }
 
     @Test
+    void walksInsteadOfDiggingFloorUnderSameLevelPlayer() {
+        FakeWorld world = flatWorld();
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), new Pos(2, 64, 0), breakingRules(), 600);
+        Path path = result.path().orElseThrow();
+        assertTrue(path.firstStepWithActions().isEmpty());
+        assertEquals(new Pos(2, 64, 0), path.steps().getLast().to());
+    }
+
+    @Test
     void closedWallIsImpassableWithoutBreakingAbility() {
         FakeWorld world = flatWorld();
         for (int z = -6; z <= 6; z++) {

@@ -306,9 +306,6 @@ public final class BreakBlockAbility
         if (!Double.isFinite(ticks) || ticks <= 0.0) {
             return null;
         }
-        if (!context.protection().allowBreak(block, context.zombie())) {
-            return null;
-        }
         Pos pos = new Pos(block.getX(), block.getY(), block.getZ());
         return setup.actionFactory().create(pos, snapshot, ticks);
     }

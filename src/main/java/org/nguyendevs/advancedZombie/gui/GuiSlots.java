@@ -8,7 +8,7 @@ import org.nguyendevs.advancedZombie.config.FeatureIds;
 public enum GuiSlots {
     MAIN_FEATURES(4, 10, 12, 14, 16, 29, 31, 33),
     FEATURE_ZOMBIE_ATTRIBUTES(4, 10, 11, 12, 19, 20, 21, 29, 30),
-    FEATURE_BREAK_BLOCK(4, 11, 13, 15, 20, 22, 24, 29, 31, 33, 39, 41),
+    FEATURE_BREAK_BLOCK(4, 11, 13, 15, 17, 20, 22, 24, 26, 29, 31, 33, 35, 39),
     FEATURE_UNDEAD_RAGE(4, 20, 22, 24),
     FEATURE_FORCE_OF_THE_UNDEAD(4, 22),
     FEATURE_MOB_CRITICAL_STRIKES(4, 21, 23),
