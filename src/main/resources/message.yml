@@ -123,7 +123,7 @@ feature:
         description: "Minimum health left after the hit; this feature cannot kill."
   silverfish-summon:
     name: "Silverfish Summon"
-    description: "Summon silverfish on death; summoned silverfish apply debuffs on hit."
+    description: "Summon silverfish on death; a summoned silverfish can parasitize a player on hit."
     options:
       chance-percent:
         label: "Chance Percent"
@@ -134,15 +134,6 @@ feature:
       max-count:
         label: "Maximum Count"
         description: "Maximum silverfish spawned on death."
-      debuff.min-duration-seconds:
-        label: "Debuff Min Duration"
-        description: "Minimum debuff duration in seconds."
-      debuff.max-duration-seconds:
-        label: "Debuff Max Duration"
-        description: "Maximum debuff duration in seconds."
-      debuff.effects:
-        label: "Debuff Effects"
-        description: "Effects applied on hit as POTION_EFFECT_NAME:AMPLIFIER pairs."
       parasite.chance-percent:
         label: "Parasite Chance Percent"
         description: "Chance in percent that a summoned silverfish dies after parasitizing a player."
