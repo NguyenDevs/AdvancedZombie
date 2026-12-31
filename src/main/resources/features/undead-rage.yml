@@ -1,4 +1,8 @@
+# Enable the ability for zombies with this profile.
 enabled: true
+# Rage duration in seconds after the zombie is attacked.
 duration-seconds: 5.0
+# Attack damage bonus percent while enraged.
 damage-bonus-percent: 30.0
+# Movement speed bonus percent while enraged.
 speed-bonus-percent: 20.0

@@ -1,2 +1,4 @@
+# Enable the ability for zombies with this profile.
 enabled: true
+# Damage reduction percent (0-100); VOID and KILL damage are never reduced.
 damage-reduction-percent: 30.0

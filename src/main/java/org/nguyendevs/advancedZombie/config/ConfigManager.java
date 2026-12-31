@@ -15,10 +15,9 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.function.Function;
 
 public final class ConfigManager {
@@ -54,11 +53,11 @@ public final class ConfigManager {
 
     public ConfigBundle prepareAndLoad(Collection<String> knownWorlds) {
         prepareFiles(knownWorlds);
-        return loadAll();
+        return loadAllWithMerge();
     }
 
     public ConfigBundle reload() {
-        return loadAll();
+        return loadAllWithMerge();
     }
 
     private void prepareFiles(Collection<String> knownWorlds) {
@@ -73,10 +72,8 @@ public final class ConfigManager {
             }
         }
 
-        saveResourceIfMissing("config.yml");
-        saveResourceIfMissing("profiles.yml");
-        for (String featureId : FeatureIds.ALL) {
-            saveResourceIfMissing("features/" + featureId + ".yml");
+        for (String path : allConfigPaths()) {
+            saveResourceIfMissing(path);
         }
     }
 
@@ -93,8 +90,7 @@ public final class ConfigManager {
         YamlConfiguration newBreakBlock = loadDefaultResource("features/break-block.yml");
 
         List<String> oldEnabledWorlds = readOptionalStringList(old, "enabled-worlds");
-        List<String> disabledWorlds = MigrationLogic.computeDisabledWorlds(knownWorlds, oldEnabledWorlds);
-        newGlobal.set("disabled-worlds", disabledWorlds);
+        newGlobal.set("disabled-worlds", MigrationLogic.computeDisabledWorlds(knownWorlds, oldEnabledWorlds));
 
         if (old.isBoolean("enabled")) {
             newBreakBlock.set("enabled", old.getBoolean("enabled"));
@@ -112,64 +108,72 @@ public final class ConfigManager {
             }
         }
 
-        File featuresDir = new File(dataFolder, "features");
-        if (!featuresDir.exists() && !featuresDir.mkdirs()) {
-            throw new ConfigException("features: cannot create directory " + featuresDir.getAbsolutePath());
-        }
         saveYaml(newGlobal, configFile, "config.yml");
-        saveYaml(newBreakBlock, new File(featuresDir, "break-block.yml"), "features/break-block.yml");
+        saveYaml(newBreakBlock, new File(dataFolder, "features/break-block.yml"), "features/break-block.yml");
         plugin.getLogger().info("Migrated legacy config.yml to the new config layout. Backup saved as "
                 + backup.getName());
     }
 
-    private ConfigBundle loadAll() {
-        GlobalConfig global = loadWithFile("config.yml", ConfigLoader::loadGlobal);
-        BreakBlockConfig breakBlock = loadWithFile("features/break-block.yml", ConfigLoader::loadBreakBlock);
-        UndeadRageConfig undeadRage = loadWithFile("features/undead-rage.yml", ConfigLoader::loadUndeadRage);
-        ForceOfUndeadConfig forceOfUndead = loadWithFile(
-                "features/force-of-the-undead.yml", ConfigLoader::loadForceOfUndead);
-        MobCriticalStrikesConfig critical = loadWithFile(
-                "features/mob-critical-strikes.yml", ConfigLoader::loadMobCriticalStrikes);
-        TankyMonstersConfig tanky = loadWithFile(
-                "features/tanky-monsters.yml", ConfigLoader::loadTankyMonsters);
-        ArmorPiercingConfig armorPiercing = loadWithFile(
-                "features/armor-piercing.yml", ConfigLoader::loadArmorPiercing);
-        SilverfishSummonConfig silverfish = loadWithFile(
-                "features/silverfish-summon.yml", ConfigLoader::loadSilverfishSummon);
-        org.nguyendevs.advancedZombie.zombie.ProfilesConfig profiles = loadWithFile(
-                "profiles.yml", ConfigLoader::loadProfiles);
-        return new ConfigBundle(
-                global,
-                breakBlock,
-                undeadRage,
-                forceOfUndead,
-                critical,
-                tanky,
-                armorPiercing,
-                silverfish,
-                profiles
+    private ConfigBundle loadAllWithMerge() {
+        Map<String, YamlConfiguration> configs = new LinkedHashMap<>();
+        Map<String, YamlConfiguration> changed = new LinkedHashMap<>();
+        for (String path : allConfigPaths()) {
+            File file = new File(dataFolder, path);
+            if (!file.isFile()) {
+                throw new ConfigException(path + ": file not found");
+            }
+            YamlConfiguration user = readYaml(path, file);
+            YamlConfiguration defaults = loadDefaultResource(path);
+            if (ConfigMerger.mergeMissing(defaults, user)) {
+                changed.put(path, user);
+            }
+            configs.put(path, user);
+        }
+
+        ConfigBundle bundle = new ConfigBundle(
+                parse(configs, "config.yml", ConfigLoader::loadGlobal),
+                parse(configs, "features/break-block.yml", ConfigLoader::loadBreakBlock),
+                parse(configs, "features/undead-rage.yml", ConfigLoader::loadUndeadRage),
+                parse(configs, "features/force-of-the-undead.yml", ConfigLoader::loadForceOfUndead),
+                parse(configs, "features/mob-critical-strikes.yml", ConfigLoader::loadMobCriticalStrikes),
+                parse(configs, "features/tanky-monsters.yml", ConfigLoader::loadTankyMonsters),
+                parse(configs, "features/armor-piercing.yml", ConfigLoader::loadArmorPiercing),
+                parse(configs, "features/silverfish-summon.yml", ConfigLoader::loadSilverfishSummon),
+                parse(configs, "profiles.yml", ConfigLoader::loadProfiles)
         );
+
+        for (Map.Entry<String, YamlConfiguration> entry : changed.entrySet()) {
+            saveYaml(entry.getValue(), new File(dataFolder, entry.getKey()), entry.getKey());
+            plugin.getLogger().info("Added missing default keys/comments to " + entry.getKey());
+        }
+        return bundle;
     }
 
-    private <T> T loadWithFile(String path, Function<FileConfiguration, T> parser) {
-        FileConfiguration yaml = loadYaml(path);
+    private <T> T parse(
+            Map<String, YamlConfiguration> configs,
+            String path,
+            Function<FileConfiguration, T> parser
+    ) {
         try {
-            return parser.apply(yaml);
+            return parser.apply(configs.get(path));
         } catch (ConfigException exception) {
             throw new ConfigException(path + ": " + exception.getMessage());
         }
     }
 
-    private FileConfiguration loadYaml(String path) {
-        File file = new File(dataFolder, path);
-        if (!file.isFile()) {
-            throw new ConfigException(path + ": file not found");
+    private static List<String> allConfigPaths() {
+        List<String> paths = new ArrayList<>();
+        paths.add("config.yml");
+        paths.add("profiles.yml");
+        for (String featureId : FeatureIds.ALL) {
+            paths.add("features/" + featureId + ".yml");
         }
-        return readYaml(path, file);
+        return paths;
     }
 
     private YamlConfiguration readYaml(String path, File file) {
         YamlConfiguration yaml = new YamlConfiguration();
+        yaml.options().parseComments(true);
         try {
             yaml.load(file);
         } catch (IOException | InvalidConfigurationException exception) {
@@ -184,6 +188,7 @@ public final class ConfigManager {
             throw new ConfigException(path + ": bundled default resource not found");
         }
         YamlConfiguration yaml = new YamlConfiguration();
+        yaml.options().parseComments(true);
         try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             yaml.load(reader);
         } catch (IOException | InvalidConfigurationException exception) {

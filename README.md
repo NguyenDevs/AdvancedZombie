@@ -98,6 +98,16 @@ profiles:
 
 Mọi giá trị sai (thiếu key, sai kiểu, ngoài miền, material/effect không tồn tại) đều báo `tên-file: key: lý do`.
 
+### Tự động thêm key/comment khi cập nhật plugin
+
+Mỗi lần enable và mỗi lần `/az reload`, plugin đọc file người dùng, đối chiếu với file mặc định trong jar:
+
+- Key mới trong bản mới sẽ được thêm vào file hiện tại với giá trị mặc định.
+- Value người dùng đã chỉnh **không bị ghi đè**.
+- Comment mới từ bản mới được thêm cho key nếu key đó chưa có comment; comment người dùng tự thêm được giữ nguyên.
+- Chỉ ghi file khi có key/comment mới; nếu một file lỗi, toàn bộ thay đổi trong lần reload đó không được ghi và cấu hình đang chạy được giữ nguyên.
+- Tất cả file config mặc định đều có comment tiếng Anh ngắn gọn.
+
 ### Migration từ config cũ
 
 Khi enable, nếu `config.yml` cũ có `break` hoặc `enabled-worlds`:

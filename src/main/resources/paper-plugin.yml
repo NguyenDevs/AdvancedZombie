@@ -1,12 +1,13 @@
 name: AdvancedZombie
 version: '${version}'
-description: Tool-wielding zombies that break blocks on the best path to their target.
+description: Tool-wielding zombies that break blocks and have configurable combat abilities.
 main: org.nguyendevs.advancedZombie.AdvancedZombie
 api-version: '26.4.1'
 load: POSTWORLD
 
 dependencies:
   server:
+    # Optional WorldGuard integration for block-change protection.
     WorldGuard:
       load: BEFORE
       required: false

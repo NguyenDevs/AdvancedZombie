@@ -1,12 +1,23 @@
+# Worlds where all AdvancedZombie abilities are disabled.
 disabled-worlds: []
+# Check for plugin updates on startup (metadata flag; no network request is made).
 update-check: true
+# Enable extra debug logging.
 debug: false
 
+# Shared performance limits for zombie AI.
 performance:
+  # Maximum A* nodes expanded per path calculation.
   max-nodes: 600
+  # Maximum path calculations started per server tick across all zombies.
   plans-per-tick: 3
+  # Base delay in ticks before a zombie plans again.
   replan-ticks: 20
+  # Random extra delay in ticks added to replan-ticks.
   replan-jitter-ticks: 10
+  # Delay in ticks before replanning after finishing a break action.
   post-action-replan-ticks: 2
+  # Maximum ticks to walk to the next break position before cancelling.
   walk-timeout-ticks: 100
+  # Ticks between searches for a new player target.
   target-search-interval-ticks: 40

@@ -1,3 +1,6 @@
+# Enable the ability for zombies with this profile.
 enabled: true
+# Chance in percent to trigger a critical strike.
 chance-percent: 25.0
+# Extra damage percent added to the hit on a critical strike.
 damage-percent: 50.0

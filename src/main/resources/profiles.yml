@@ -1,10 +1,14 @@
-# Zombie profile definitions.
-# "default" is required: it is used for /az spawn without a profile and for legacy PDC-marked zombies.
+# Zombie profiles define which abilities a zombie has and how often it spawns with that profile.
+# "default" is required; it is used by /az spawn without arguments and by legacy PDC-marked zombies.
 # spawn-chance is a percentage in [0, 100]; the total across all profiles must be <= 100.
-# tool is optional; if set, zombies assigned this profile receive that tool in their main hand.
+# tool is optional; assigned zombies receive that item in their main hand.
 profiles:
+  # Default profile.
   default:
+    # Ability ids granted by this profile (feature file names under features/).
     abilities:
       - break-block
+    # Chance in percent for a naturally spawned zombie to receive this profile.
     spawn-chance: 100.0
+    # Optional main-hand tool; use "" or remove the key for no tool.
     tool: IRON_PICKAXE
