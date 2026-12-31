@@ -2,8 +2,11 @@ package org.nguyendevs.advancedZombie.path;
 
 import org.junit.jupiter.api.Test;
 import org.nguyendevs.advancedZombie.action.Action;
+import org.nguyendevs.advancedZombie.path.rule.BreakSupportRule;
 import org.nguyendevs.advancedZombie.path.rule.BreakThroughRule;
 import org.nguyendevs.advancedZombie.path.rule.DigDownRule;
+import org.nguyendevs.advancedZombie.path.rule.DigStairDownRule;
+import org.nguyendevs.advancedZombie.path.rule.DigStairUpRule;
 import org.nguyendevs.advancedZombie.path.rule.FallRule;
 import org.nguyendevs.advancedZombie.path.rule.JumpRule;
 import org.nguyendevs.advancedZombie.path.rule.WalkRule;
@@ -28,6 +31,8 @@ class PathPlannerTest {
             new BlockSnapshot("DIRT", false, true, false, 0.5, false);
     private static final BlockSnapshot LAVA =
             new BlockSnapshot("LAVA", true, false, true, 0.0, false);
+    private static final BlockSnapshot BEDROCK =
+            new BlockSnapshot("BEDROCK", false, true, false, -1.0, false);
 
     private final PathPlanner planner = new PathPlanner();
 
@@ -70,6 +75,7 @@ class PathPlannerTest {
             world.set(new Pos(2, 64, z), STONE);
             world.set(new Pos(2, 65, z), STONE);
         }
+        world.set(new Pos(4, 63, 0), BEDROCK);
 
         PathResult result = planner.plan(
                 world, new Pos(0, 64, 0), new Pos(4, 64, 0), breakingRules(), 600);
@@ -171,6 +177,120 @@ class PathPlannerTest {
         assertEquals(new Pos(2, 64, 0), path.steps().getLast().to());
     }
 
+    @Test
+    void breaksSupportUnderHigherTarget() {
+        FakeWorld world = flatWorld();
+        Pos support = new Pos(1, 64, 0);
+        world.set(support, STONE);
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), new Pos(1, 65, 0), breakingRules(), 400);
+
+        Path path = result.path().orElseThrow();
+        PathStep step = path.firstStepWithActions().orElseThrow();
+        RecordingAction action = (RecordingAction) step.actions().getFirst();
+        assertEquals(support, action.pos());
+        assertEquals(new Pos(1, 65, 0), step.to());
+    }
+
+    @Test
+    void breaksSupportUnderSameLevelTarget() {
+        FakeWorld world = flatWorld();
+        world.set(new Pos(1, 63, 0), STONE);
+        Predicate<BlockSnapshot> canBreak = block -> block.id().equals("STONE");
+        ToDoubleFunction<BlockSnapshot> ticks = block -> 5.0;
+        BreakActionFactory factory = (pos, block, breakTicks) -> new RecordingAction(pos, breakTicks);
+        List<MovementRule> rules = List.of(
+                new BreakSupportRule(canBreak, ticks, factory, 0.001, 4));
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), new Pos(1, 64, 0), rules, 200);
+
+        Path path = result.path().orElseThrow();
+        PathStep step = path.firstStepWithActions().orElseThrow();
+        RecordingAction action = (RecordingAction) step.actions().getFirst();
+        assertEquals(new Pos(1, 63, 0), action.pos());
+    }
+
+    @Test
+    void doesNotBreakSupportOutOfReach() {
+        FakeWorld world = flatWorld();
+        world.set(new Pos(6, 63, 0), STONE);
+        Predicate<BlockSnapshot> canBreak = block -> block.id().equals("STONE");
+        ToDoubleFunction<BlockSnapshot> ticks = block -> 5.0;
+        BreakActionFactory factory = (pos, block, breakTicks) -> new RecordingAction(pos, breakTicks);
+        List<MovementRule> rules = List.of(
+                new BreakSupportRule(canBreak, ticks, factory, 0.001, 4));
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), new Pos(6, 64, 0), rules, 200);
+
+        assertTrue(result.path().isEmpty());
+    }
+
+    @Test
+    void digsStairsUpThroughSolidTerrain() {
+        FakeWorld world = solidWorld(60, 80);
+        world.set(new Pos(0, 64, 0), BlockSnapshot.AIR);
+        world.set(new Pos(0, 65, 0), BlockSnapshot.AIR);
+        Pos goal = new Pos(0, 74, 0);
+        world.set(goal, BlockSnapshot.AIR);
+        world.set(goal.up(), BlockSnapshot.AIR);
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), goal, breakingRules(), 600);
+
+        Path path = result.path().orElseThrow();
+        assertTrue(path.steps().stream().anyMatch(step -> !step.actions().isEmpty()));
+        assertEquals(goal, path.steps().getLast().to());
+    }
+
+    @Test
+    void digsSpiralStairsUpToHighTarget() {
+        FakeWorld world = solidWorld(60, 92);
+        world.set(new Pos(0, 64, 0), BlockSnapshot.AIR);
+        world.set(new Pos(0, 65, 0), BlockSnapshot.AIR);
+        Pos goal = new Pos(0, 86, 0);
+        world.set(goal, BlockSnapshot.AIR);
+        world.set(goal.up(), BlockSnapshot.AIR);
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), goal, breakingRules(), 600);
+
+        Path path = result.path().orElseThrow();
+        assertTrue(path.steps().stream().anyMatch(step -> !step.actions().isEmpty()));
+        assertEquals(goal, path.steps().getLast().to());
+    }
+
+    @Test
+    void digsStairsDownThroughSolidTerrain() {
+        FakeWorld world = solidWorld(40, 70);
+        world.set(new Pos(0, 64, 0), BlockSnapshot.AIR);
+        world.set(new Pos(0, 65, 0), BlockSnapshot.AIR);
+        Pos goal = new Pos(0, 55, 0);
+        world.set(goal, BlockSnapshot.AIR);
+        world.set(goal.up(), BlockSnapshot.AIR);
+
+        PathResult result = planner.plan(
+                world, new Pos(0, 64, 0), goal, breakingRules(), 600);
+
+        Path path = result.path().orElseThrow();
+        assertTrue(path.steps().stream().anyMatch(step -> !step.actions().isEmpty()));
+        assertEquals(goal, path.steps().getLast().to());
+    }
+
+    private static FakeWorld solidWorld(int minY, int maxY) {
+        FakeWorld world = new FakeWorld();
+        for (int x = -8; x <= 8; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = -8; z <= 8; z++) {
+                    world.set(new Pos(x, y, z), STONE);
+                }
+            }
+        }
+        return world;
+    }
+
     private static FakeWorld flatWorld() {
         FakeWorld world = new FakeWorld();
         for (int x = -6; x <= 12; x++) {
@@ -194,7 +314,10 @@ class PathPlannerTest {
                 new JumpRule(),
                 new FallRule(),
                 new BreakThroughRule(canBreak, ticks, factory, 0.001),
-                new DigDownRule(canBreak, ticks, factory, 0.001)
+                new BreakSupportRule(canBreak, ticks, factory, 0.001, 4),
+                new DigDownRule(canBreak, ticks, factory, 0.001),
+                new DigStairUpRule(canBreak, ticks, factory, 0.001),
+                new DigStairDownRule(canBreak, ticks, factory, 0.001)
         );
     }
 
