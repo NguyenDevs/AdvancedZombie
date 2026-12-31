@@ -67,7 +67,7 @@ public final class BreakBlockAction implements Action {
         }
         Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
         if (!matches(block)) {
-            return Result.FAILED;
+            return block.getType().isAir() || block.isPassable() ? Result.DONE : Result.FAILED;
         }
         started = true;
         startTick = currentTick.getAsInt();
@@ -96,7 +96,7 @@ public final class BreakBlockAction implements Action {
         if (!matches(block)) {
             clearCracks();
             started = false;
-            return Result.FAILED;
+            return block.getType().isAir() || block.isPassable() ? Result.DONE : Result.FAILED;
         }
 
         int now = currentTick.getAsInt();
@@ -131,6 +131,14 @@ public final class BreakBlockAction implements Action {
 
     private boolean matches(Block block) {
         return block.getType() == expectedType && !block.isPassable();
+    }
+
+    public Pos targetPos() {
+        return pos;
+    }
+
+    public Material expectedType() {
+        return expectedType;
     }
 
     private Location blockLocation() {

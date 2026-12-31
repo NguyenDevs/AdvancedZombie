@@ -71,6 +71,19 @@ public final class AbilityRegistry {
         return List.of();
     }
 
+    public Action assistBreakAction(AbilityContext context, org.bukkit.World world,
+            org.nguyendevs.advancedZombie.path.Pos pos, org.bukkit.Material expectedType) {
+        for (Ability ability : abilities) {
+            if (ability instanceof Ability.AssistBreak hook) {
+                Action action = hook.assistBreakAction(context, world, pos, expectedType);
+                if (action != null) {
+                    return action;
+                }
+            }
+        }
+        return null;
+    }
+
     public void fireSpawn(AbilityContext context) {
         for (Ability ability : abilities) {
             if (ability instanceof Ability.Spawn hook) {

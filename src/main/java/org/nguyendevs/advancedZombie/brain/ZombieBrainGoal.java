@@ -7,10 +7,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
+import org.bukkit.Material;
 import org.nguyendevs.advancedZombie.action.Action;
+import org.nguyendevs.advancedZombie.action.BreakBlockAction;
 import org.nguyendevs.advancedZombie.ability.AbilityContext;
 import org.nguyendevs.advancedZombie.config.ConfigBundle;
 import org.nguyendevs.advancedZombie.config.GlobalConfig;
@@ -70,6 +73,24 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         return targetId;
     }
 
+    public List<AssistTarget> remainingBreakTargets() {
+        if (actionSteps == null) {
+            return List.of();
+        }
+        List<AssistTarget> targets = new ArrayList<>();
+        for (int i = actionStepIndex; i < actionSteps.size(); i++) {
+            for (Action action : actionSteps.get(i).actions()) {
+                if (action instanceof BreakBlockAction breakAction) {
+                    targets.add(new AssistTarget(breakAction.targetPos(), breakAction.expectedType()));
+                }
+            }
+        }
+        return targets;
+    }
+
+    public record AssistTarget(Pos pos, Material material) {
+    }
+
     @Override
     public boolean shouldActivate() {
         int now = Bukkit.getCurrentTick();
@@ -110,7 +131,14 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
             return false;
         }
         double shareRadius = config.breakBlock().digShareRadius();
-        if (shareRadius > 0.0 && manager.findDiggerLeader(zombie, target.getUniqueId(), shareRadius) != null) {
+        UUID leaderId = shareRadius > 0.0
+                ? manager.findDiggerLeader(zombie, target.getUniqueId(), shareRadius)
+                : null;
+        if (leaderId != null) {
+            ZombieBrainGoal leader = manager.goal(leaderId);
+            if (leader != null && tryAssistPlan(leader, abilityContext, target, start)) {
+                return true;
+            }
             nextPlanTick = now + Math.max(5, global.replanTicks() / 2);
             return false;
         }
@@ -147,6 +175,49 @@ public final class ZombieBrainGoal implements Goal<Zombie> {
         PathStep first = steps.get(0);
         this.stand = first.from();
         this.pendingActions = new ArrayDeque<>(first.actions());
+        this.targetId = target.getUniqueId();
+        this.memory = targetId;
+        return true;
+    }
+
+    private boolean tryAssistPlan(
+            ZombieBrainGoal leader,
+            AbilityContext context,
+            LivingEntity target,
+            Pos start
+    ) {
+        World world = zombie.getWorld();
+        Action bestAction = null;
+        double bestDistance = Double.MAX_VALUE;
+        double maxReachSq = 25.0;
+        Location eye = zombie.getEyeLocation();
+        for (AssistTarget candidate : leader.remainingBreakTargets()) {
+            Block block = world.getBlockAt(candidate.pos().x(), candidate.pos().y(), candidate.pos().z());
+            if (block.getType() != candidate.material() || block.isPassable()) {
+                continue;
+            }
+            Location center = block.getLocation().add(0.5, 0.5, 0.5);
+            double distance = eye.distanceSquared(center);
+            if (distance > maxReachSq || distance >= bestDistance) {
+                continue;
+            }
+            Action action = manager.abilities().assistBreakAction(
+                    context, world, candidate.pos(), candidate.material());
+            if (action == null) {
+                continue;
+            }
+            bestAction = action;
+            bestDistance = distance;
+        }
+        if (bestAction == null) {
+            return false;
+        }
+        Action action = bestAction;
+        PathStep step = new PathStep(start, start, 0.0, List.of(action));
+        this.actionSteps = List.of(step);
+        this.actionStepIndex = 0;
+        this.stand = start;
+        this.pendingActions = new ArrayDeque<>(List.of(action));
         this.targetId = target.getUniqueId();
         this.memory = targetId;
         return true;

@@ -62,4 +62,9 @@ public interface Ability {
     interface FallbackBreak {
         List<Action> fallbackBreakActions(AbilityContext context, LivingEntity target);
     }
+
+    interface AssistBreak {
+        Action assistBreakAction(AbilityContext context, org.bukkit.World world,
+                org.nguyendevs.advancedZombie.path.Pos pos, org.bukkit.Material expectedType);
+    }
 }

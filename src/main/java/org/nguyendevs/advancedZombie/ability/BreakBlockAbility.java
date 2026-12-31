@@ -44,7 +44,7 @@ import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 public final class BreakBlockAbility
-        implements Ability, Ability.Movement, Ability.Spawn, Ability.FallbackBreak {
+        implements Ability, Ability.Movement, Ability.Spawn, Ability.FallbackBreak, Ability.AssistBreak {
 
     private static final String TOOL_ROLLED_KEY = "break_block_tool_rolled";
     private static final double CROSS_TOOL_SPEED_MULTIPLIER = 0.35;
@@ -294,6 +294,27 @@ public final class BreakBlockAbility
             );
         };
         return new BreakSetup(config, canBreak, breakTicks, actionFactory);
+    }
+
+    @Override
+    public Action assistBreakAction(AbilityContext context, World world, Pos pos, Material expectedType) {
+        BreakSetup setup = setup(context);
+        if (setup == null) {
+            return null;
+        }
+        Block block = world.getBlockAt(pos.x(), pos.y(), pos.z());
+        if (block.getType() != expectedType || block.isPassable()) {
+            return null;
+        }
+        BlockSnapshot snapshot = snapshot(block);
+        if (!snapshot.breakable() || !setup.canBreak().test(snapshot)) {
+            return null;
+        }
+        double ticks = setup.breakTicks().applyAsDouble(snapshot);
+        if (!Double.isFinite(ticks) || ticks <= 0.0) {
+            return null;
+        }
+        return setup.actionFactory().create(pos, snapshot, ticks);
     }
 
     private Action breakActionFor(AbilityContext context, BreakSetup setup, Block block) {

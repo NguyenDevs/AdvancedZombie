@@ -127,6 +127,10 @@ public final class ZombieGoalManager {
         followerLeaders.remove(zombie.getUniqueId());
     }
 
+    public ZombieBrainGoal goal(UUID id) {
+        return goals.get(id);
+    }
+
     public boolean isActiveZombie(Zombie zombie) {
         return zombie.isValid() && !zombie.isDead()
                 && isWorldEnabled(zombie);
